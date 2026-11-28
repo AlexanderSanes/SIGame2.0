@@ -56,6 +56,7 @@ test('партия с двумя игроками от входа до итог�
       await expect(board.getByRole('img', { name: 'QR-код для входа игрокам' })).toBeVisible();
       await expect(host.getByRole('heading', { name: 'Игроки (2)', exact: true })).toBeVisible();
       await host.getByLabel('Кнопка открыта, сек').fill('60');
+      await host.getByLabel('Таймер ответа, сек').fill('20');
       await button(host, 'Начать игру').click();
     });
 
@@ -85,11 +86,27 @@ test('партия с двумя игроками от входа до итог�
         await expect(page.locator('#q-answer')).toBeEmpty();
       }
       await button(host, 'Разрешить ответы').click();
+      const timer = board.getByRole('timer', { name: 'Время ответа' });
+      const answerTime = /^\d+ с$/;
+      await expect(timer).toBeHidden();
       await button(anna, 'ОТВЕТИТЬ').click();
+      await expect(timer).toHaveText(answerTime);
+      const firstTick = await timer.innerText();
+      await expect(timer).not.toHaveText(firstTick);
+      await button(host, 'Пауза').click();
+      await expect(timer).toBeHidden();
+      await board.reload();
+      await expect(board.locator('#status-text')).toHaveText('Пауза');
+      await expect(timer).toBeHidden();
+      await button(host, 'Продолжить').click();
+      await expect(timer).toHaveText(answerTime);
+      await board.reload();
+      await expect(timer).toHaveText(answerTime);
       await expect(button(host, 'Верно')).toBeVisible();
       await host.reload();
       await button(host, 'Верно').click();
       await expect(score(board, 'Анна')).toHaveText('100');
+      await expect(timer).toBeHidden();
 
       await choose(anna, 'География', 200);
       await anna.getByLabel('Кому передать').selectOption({ label: 'Борис' });
@@ -134,6 +151,7 @@ test('партия с двумя игроками от входа до итог�
       await expect(board.getByText('Ставок: 2/2', { exact: true })).toBeVisible();
       await expect(board.getByText('Столица Австралии?', { exact: true })).toHaveCount(0);
       await button(host, 'Открыть вопрос (30 сек на ответы)').click();
+      await expect(board.getByRole('timer')).toHaveText(/^\d+ с$/);
       for (const [player, answer] of [[anna, 'Канберра'], [boris, 'Сидней']]) {
         await player.getByPlaceholder('Твой ответ…').fill(answer);
         await button(player, 'Отправить').click();
@@ -141,6 +159,7 @@ test('партия с двумя игроками от входа до итог�
       }
 
       await button(host, 'Закрыть приём ответов').click();
+      await expect(board.getByRole('timer')).toBeHidden();
       const showResults = button(host, 'Показать итоги');
       const finalRow = (nick) => host.locator('.final-entry').filter({ hasText: nick });
       await button(finalRow('Анна'), 'Верно').click();
