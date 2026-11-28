@@ -41,6 +41,7 @@ export function renderMedia(container, mediaList, { interactive = false, onContr
         container.append(h('iframe', {
           class: 'media-youtube',
           src: `https://www.youtube-nocookie.com/embed/${id}?${params}`,
+          referrerpolicy: 'strict-origin-when-cross-origin',
           allow: 'accelerometer; autoplay; encrypted-media; picture-in-picture',
           allowfullscreen: '',
         }));
