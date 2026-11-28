@@ -1,0 +1,146 @@
+import { devices, expect, test } from '@playwright/test';
+
+const button = (page, name) => page.getByRole('button', { name, exact: true });
+const score = (page, nick) => page.locator('.score-chip').filter({ hasText: nick }).locator('.points');
+
+async function join(page, nick) {
+  await page.getByPlaceholder(/Твой ник/).fill(nick);
+  await button(page, 'Войти в игру').click();
+  await expect(page.getByRole('heading', { name: `Ты в игре, ${nick}!` })).toBeVisible();
+}
+
+async function choose(page, theme, price) {
+  const row = page.locator('.board-row').filter({ hasText: theme });
+  await button(row, String(price)).click();
+}
+
+async function stake(page, amount) {
+  const special = page.locator('#special');
+  await special.getByRole('spinbutton').fill(String(amount));
+  await button(special, 'Поставить').click();
+  await expect(special).toContainText(`Ставка принята: ${amount}`);
+}
+
+test('игрок и ведущий могут вернуться на главную с экрана ошибки', async ({ page, baseURL }) => {
+  for (const url of ['/player/', '/host/']) {
+    await page.goto(url);
+    await page.getByRole('link', { name: 'На главную', exact: true }).click();
+    await expect(page).toHaveURL(new URL('/', baseURL).href);
+  }
+});
+
+test('партия с двумя игроками от входа до итогов финала', async ({ page: host, browser, baseURL }) => {
+  const annaContext = await browser.newContext({ ...devices['Pixel 7'], baseURL });
+  const borisContext = await browser.newContext({ baseURL });
+  try {
+    const anna = await annaContext.newPage();
+    const boris = await borisContext.newPage();
+    const board = await host.context().newPage();
+
+    await test.step('создать комнату и подключить участников', async () => {
+      await host.goto('/');
+      await host.getByLabel('Пакет вопросов').selectOption('test-pack-special');
+      await button(host, 'Создать комнату').click();
+      await expect(host.locator('#room-code')).toHaveText(/^[A-Z0-9]{5}$/);
+      const code = await host.locator('#room-code').innerText();
+      const joinLink = host.locator('#join-link');
+      await expect(joinLink).toHaveAttribute('href', /\/player\/\?room=/);
+
+      await anna.goto('/');
+      await anna.getByPlaceholder('Код комнаты').fill(code);
+      await button(anna, 'Присоединиться').click();
+      await join(anna, 'Анна');
+      await boris.goto(await joinLink.getAttribute('href'));
+      await join(boris, 'Борис');
+      await board.goto(await host.getByRole('link', { name: 'Открыть табло' }).getAttribute('href'));
+      await expect(board.getByRole('img', { name: 'QR-код для входа игрокам' })).toBeVisible();
+      await expect(host.getByRole('heading', { name: 'Игроки (2)', exact: true })).toBeVisible();
+      await host.getByLabel('Кнопка открыта, сек').fill('60');
+      await button(host, 'Начать игру').click();
+    });
+
+    await test.step('разыграть обычный вопрос и кота', async () => {
+      await choose(host, 'География', 100);
+      await expect(host.locator('#q-answer')).toHaveText('Париж');
+      for (const page of [anna, boris, board]) {
+        await expect(page.locator('#q-text')).toHaveText('Столица Франции?');
+        await expect(page.locator('#q-answer')).toBeEmpty();
+      }
+      await button(host, 'Разрешить ответы').click();
+      await button(anna, 'ОТВЕТИТЬ').click();
+      await expect(button(host, 'Верно')).toBeVisible();
+      await host.reload();
+      await button(host, 'Верно').click();
+      await expect(score(board, 'Анна')).toHaveText('100');
+
+      await choose(anna, 'География', 200);
+      await anna.getByLabel('Кому передать').selectOption({ label: 'Борис' });
+      await button(anna, 'Передать вопрос').click();
+      await button(boris, '300').click();
+      await button(host, 'Верно').click();
+      await expect(score(board, 'Борис')).toHaveText('300');
+    });
+
+    await test.step('обновить лимит по счёту и разыграть аукцион', async () => {
+      await choose(host, 'Наука', 100);
+      const amount = anna.getByRole('spinbutton', { name: 'Ваша ставка' });
+      await expect(amount).toHaveAttribute('max', '100');
+      await amount.fill('100');
+      const adjustment = host.locator('#players-ctrl li').filter({ hasText: 'Анна' }).getByRole('spinbutton');
+      await adjustment.fill('100');
+      await adjustment.press('Enter');
+      await expect(score(board, 'Анна')).toHaveText('200');
+      await expect(amount).toHaveAttribute('max', '200');
+      await expect(amount).toHaveValue('100');
+      await expect(amount).toBeFocused();
+
+      await amount.fill('160');
+      await button(anna, 'Поставить').click();
+      await expect(anna.locator('#special')).toContainText('Ваша ставка · 160');
+      await boris.getByRole('spinbutton', { name: 'Ваша ставка' }).fill('220');
+      await button(boris, 'Поставить').click();
+      await expect(host.locator('#special-card')).toContainText('Ставок: 2/2');
+      await button(host, 'Закрыть приём ставок').click();
+      await expect(host.locator('#status-text')).toHaveText('Отвечает: Борис');
+      await button(host, 'Верно').click();
+      await expect(score(board, 'Борис')).toHaveText('520');
+    });
+
+    await test.step('провести финал и показать итоги всем ролям', async () => {
+      for (const [theme, price] of [['География', 300], ['Наука', 200], ['Наука', 300]]) {
+        await choose(host, theme, price);
+        await button(host, 'Пропустить вопрос').click();
+      }
+      await stake(anna, 75);
+      await stake(boris, 120);
+      await expect(board.getByText('Ставок: 2/2', { exact: true })).toBeVisible();
+      await expect(board.getByText('Столица Австралии?', { exact: true })).toHaveCount(0);
+      await button(host, 'Открыть вопрос (30 сек на ответы)').click();
+      for (const [player, answer] of [[anna, 'Канберра'], [boris, 'Сидней']]) {
+        await player.getByPlaceholder('Твой ответ…').fill(answer);
+        await button(player, 'Отправить').click();
+        await expect(player.locator('#special')).toContainText('Ответ отправлен');
+      }
+
+      await button(host, 'Закрыть приём ответов').click();
+      const showResults = button(host, 'Показать итоги');
+      const finalRow = (nick) => host.locator('.final-entry').filter({ hasText: nick });
+      await button(finalRow('Анна'), 'Верно').click();
+      await expect(finalRow('Анна')).toContainText('+75');
+      await expect(showResults).toBeHidden();
+      await button(finalRow('Борис'), 'Неверно').click();
+      await expect(showResults).toBeVisible();
+      await host.reload();
+      await showResults.click();
+
+      for (const page of [host, anna, boris, board]) {
+        const rows = page.locator('#standings .standing-row');
+        await expect(rows).toHaveText([/1\..*Борис.*400/, /2\..*Анна.*275/]);
+      }
+      await board.reload();
+      await expect(board.locator('#standings .standing-row')).toHaveCount(2);
+    });
+  } finally {
+    await Promise.all([annaContext.close(), borisContext.close()]);
+  }
+});

@@ -23,5 +23,15 @@ jobs:
           cache: npm
       - name: Установить зависимости
         run: npm ci
+      - name: Установить nginx для тестов прокси
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes nginx
       - name: Проверить игру в изолированном стенде
+        env:
+          NGINX_BIN: /usr/sbin/nginx
         run: node scripts/test-all.mjs
+      - name: Установить Chromium для браузерных тестов
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Проверить партию в браузере
+        run: npm run test:browser

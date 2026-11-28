@@ -41,7 +41,7 @@ function hostUI(state) {
     return elements.get(id);
   };
   const S = {};
-  const ctx = vm.createContext({ S, $, h: node, judgePending: false, fillSettings() {}, preloadMedia() {},
+  const ctx = vm.createContext({ S, $, h: node, judgePending: false, act: () => () => {}, fillSettings() {}, preloadMedia() {},
     renderLog() {}, render() {}, call() {}, toast() {}, state });
   vm.runInContext(section('function applyState(state)', 'function render()')
     + section('function renderSpecial()', '// Список игроков с управлением'), ctx);
@@ -91,10 +91,12 @@ try {
   const ui = hostUI(state);
   check('судейство: восстановлены ответ игрока и ставка', ui.text.includes('Канберра') && ui.text.includes('400'));
   check('судейство: восстановлены кнопки вердикта', ui.text.includes('Верно') && ui.text.includes('Неверно'));
+  check('судейство: итоги недоступны до вердикта', !ui.text.includes('Показать итоги'));
   await ok(host, 'final:judge', { playerId, correct: true });
   state = await refresh();
   check('судейство: после обновления сохранён вердикт', state.game.final.entries[0].verdict === true);
   check('судейство: начисление не повторяется при обновлении', state.players.find((p) => p.id === playerId).score === 1400);
+  check('судейство: после обновления доступен показ итогов', hostUI(state).text.includes('Показать итоги'));
   const board = await connect();
   const boardState = (await ok(board, 'board:watch', { roomId })).state;
   check('табло не получает скрытые ответы и ставки', !boardState.game.final.entries && !boardState.game.question.answer);

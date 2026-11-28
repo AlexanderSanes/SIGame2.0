@@ -351,7 +351,7 @@ socket.on('final:answers', ({ answer, entries }) => {
   renderSpecial();
 });
 socket.on('final:results', () => {
-  toast('Финал: все вердикты вынесены — можно завершать игру');
+  toast('Финал: все вердикты вынесены — можно показать итоги');
 });
 
 // вердикт — звук (верно/неверно)
@@ -649,8 +649,9 @@ function renderSpecial() {
     if (sp.stage === 'judge') {
       card.append(h('h2', {}, `★ Финал: проверка ответов`));
       if (S.finalAnswers) {
-        card.append(h('p', { class: 'muted' }, `Правильный ответ: ${S.finalAnswers.answer}`));
-        for (const e of S.finalAnswers.entries) {
+        const { answer, entries } = S.finalAnswers;
+        card.append(h('p', { class: 'muted' }, `Правильный ответ: ${answer}`));
+        for (const e of entries) {
           card.append(h('div', { class: 'q-row final-entry' },
             h('span', { class: 'grow' }, `${e.nick} (ставка ${e.bet}): ${e.text ?? '— без ответа —'}`),
             e.verdict === null || e.verdict === undefined
@@ -660,6 +661,9 @@ function renderSpecial() {
                   h('button', { class: 'mini danger', onclick: () => call('final:judge', { playerId: e.playerId, correct: false }).catch((er) => toast(er.message, 'error')) }, 'Неверно'))
               : h('span', { class: e.verdict ? 'points' : 'points negative' }, e.verdict ? `+${e.bet}` : `−${e.bet}`),
           ));
+        }
+        if (entries.every((entry) => typeof entry.verdict === 'boolean')) {
+          card.append(h('button', { onclick: act('game:end') }, 'Показать итоги'));
         }
       } else {
         card.append(h('p', { class: 'muted' }, 'Загрузка ответов…'));

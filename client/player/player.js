@@ -239,11 +239,19 @@ socket.on('buzz:winner', ({ playerId, nick }) => {
 });
 
 socket.on('score:update', ({ scores }) => {
+  let ownScoreChanged = false;
   for (const { id, score } of scores) {
     const p = S.players.find((pl) => pl.id === id);
-    if (p) p.score = score;
+    if (!p) continue;
+    if (id === myId && p.score !== score) ownScoreChanged = true;
+    p.score = score;
   }
   renderScores();
+  if (S.phase === 'auction' && ownScoreChanged) {
+    const restoreFocus = document.activeElement?.id === 'auction-amount';
+    renderSpecial();
+    if (restoreFocus) $('auction-amount')?.focus();
+  }
 });
 
 socket.on('answer:reveal', ({ answer, answerMedia }) => {

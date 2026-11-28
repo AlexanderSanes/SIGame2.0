@@ -827,7 +827,10 @@ export function endRound(io, rooms, room) {
 
 export function endGame(io, rooms, room) {
   if (!room.game) throw new Error('Игра не идёт');
-  logAction(io, rooms, room, 'Игра завершена досрочно');
+  const final = room.game.final;
+  const finalComplete = room.phase === 'final' && final?.stage === 'judge'
+    && Object.keys(final.bets).every((id) => typeof final.verdicts[id] === 'boolean');
+  logAction(io, rooms, room, finalComplete ? 'Игра завершена' : 'Игра завершена досрочно');
   finishGame(io, rooms, room);
 }
 
