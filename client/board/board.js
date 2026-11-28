@@ -14,7 +14,7 @@ let lastMediaKey = null;
 let lastAnswerRendered = false;
 let currentPlayers = []; // отрендеренные аудио/видео текущего вопроса (для media:control)
 let loadingQr = false;
-let answerTimer = null;
+let buzzTimer = null;
 
 document.body.append(muteButton());
 
@@ -42,7 +42,7 @@ async function watch() {
     $('score-strip').hidden = true;
     $('empty-text').textContent = e.message;
     S.phase = null;
-    renderAnswerTimer();
+    renderBuzzTimer();
   }
 }
 
@@ -98,11 +98,13 @@ socket.on('question:show', (q) => {
   S.game.question = q;
   render();
 });
-socket.on('buzz:state', ({ open, lockedIds }) => {
+socket.on('buzz:state', ({ open, lockedIds, paused, deadlineTs }) => {
   ensureGame();
   if (open && !S.game.buzz.open) playSound('open');
   S.game.buzz.open = open;
   S.game.buzz.lockedIds = lockedIds;
+  S.game.paused = paused;
+  S.game.deadlineTs = deadlineTs;
   render();
 });
 socket.on('buzz:winner', ({ playerId }) => { ensureGame(); S.game.buzz.winnerId = playerId; render(); });
@@ -138,10 +140,7 @@ socket.on('final:start', ({ title }) => {
   render();
 });
 socket.on('final:state', (p) => {
-  if (S.special?.kind === 'final') {
-    Object.assign(S.special, p);
-    S.game.deadlineTs = p.deadlineTs;
-  }
+  if (S.special?.kind === 'final') Object.assign(S.special, p);
   render();
 });
 socket.on('answer:verdict', ({ correct }) => playSound(correct ? 'correct' : 'wrong'));
@@ -175,7 +174,7 @@ function render() {
   $('screen').hidden = isOver;
   $('over').hidden = !isOver;
   renderScores();
-  renderAnswerTimer();
+  renderBuzzTimer();
   if (isOver) {
     renderStandings();
     return;
@@ -185,21 +184,15 @@ function render() {
   renderQuestion();
 }
 
-function renderAnswerTimer() {
-  clearTimeout(answerTimer);
-  const timer = $('answer-timer');
-  const deadline = S.game?.deadlineTs;
-  const answering = S.phase === 'answer';
-  const writingFinal = S.phase === 'final' && S.special?.stage === 'answer';
-  timer.hidden = S.game?.paused || !(answering || (writingFinal && deadline != null));
+function renderBuzzTimer() {
+  clearTimeout(buzzTimer);
+  const timer = $('buzz-timer');
+  const g = S.game;
+  const remaining = (g?.deadlineTs ?? 0) - Date.now();
+  timer.hidden = S.phase !== 'buzz' || !g?.buzz.open || g.paused || remaining <= 0;
   if (timer.hidden) return;
-  if (deadline == null) {
-    timer.textContent = '∞';
-    return;
-  }
-  const remaining = Math.max(0, deadline - Date.now());
   timer.textContent = `${Math.ceil(remaining / 1000)} с`;
-  if (remaining > 0) answerTimer = setTimeout(renderAnswerTimer, remaining % 1000 || 1000);
+  buzzTimer = setTimeout(renderBuzzTimer, remaining % 1000 || 1000);
 }
 
 // Сплэш особых фаз, пока вопрос ещё не открыт

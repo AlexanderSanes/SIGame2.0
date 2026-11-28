@@ -284,7 +284,7 @@ button.success:hover { background: #46c95c; }
 .board-screen .cell { min-height: 70px; font-size: 1.8rem; }
 .board-screen .board-theme { font-size: 1.4rem; }
 .board-screen .question-text { font-size: 2.2rem; }
-.board-answer-timer { font-size: clamp(2rem, 5vw, 4rem); font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.board-buzz-timer { font-size: clamp(2rem, 5vw, 4rem); font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
 .board-screen .score-chip {
   flex-direction: column;
   width: calc(var(--board-avatar-size) + 16px);

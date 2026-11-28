@@ -29,6 +29,37 @@ test('игрок и ведущий могут вернуться на главн
   }
 });
 
+test('табло показывает новое окно нажатия после ошибки и скрывает таймер по истечении времени', async ({ page: host, browser, baseURL }) => {
+  const board = await host.context().newPage();
+  const anna = await host.context().newPage();
+  const boris = await browser.newPage({ baseURL });
+  try {
+    await host.goto('/');
+    await button(host, 'Создать комнату').click();
+    const joinLink = host.locator('#join-link');
+    await expect(joinLink).toHaveAttribute('href', /\/player\/\?room=/);
+    const url = await joinLink.getAttribute('href');
+    await anna.goto(url);
+    await join(anna, 'Анна');
+    await boris.goto(url);
+    await join(boris, 'Борис');
+    await board.goto(await host.getByRole('link', { name: 'Открыть табло' }).getAttribute('href'));
+    await host.getByLabel('Кнопка открыта, сек').fill('5');
+    await button(host, 'Начать игру').click();
+    await choose(host, 'География', 100);
+    await button(host, 'Разрешить ответы').click();
+    await button(anna, 'ОТВЕТИТЬ').click();
+    const timer = board.getByRole('timer');
+    await expect(timer).toBeHidden();
+    await button(host, 'Неверно').click();
+    await expect(timer).toHaveText(/^[1-5] с$/);
+    await expect(button(host, 'Показать ответ')).toBeVisible({ timeout: 10000 });
+    await expect(timer).toBeHidden();
+  } finally {
+    await boris.close();
+  }
+});
+
 test('партия с двумя игроками от входа до итогов финала', async ({ page: host, browser, baseURL }) => {
   const annaContext = await browser.newContext({ ...devices['Pixel 7'], baseURL });
   const borisContext = await browser.newContext({ baseURL });
@@ -85,12 +116,11 @@ test('партия с двумя игроками от входа до итог�
         await expect(page.locator('#q-text')).toHaveText('Столица Франции?');
         await expect(page.locator('#q-answer')).toBeEmpty();
       }
-      await button(host, 'Разрешить ответы').click();
-      const timer = board.getByRole('timer', { name: 'Время ответа' });
-      const answerTime = /^\d+ с$/;
+      const timer = board.getByRole('timer', { name: 'Время для нажатия кнопки' });
+      const remainingTime = /^\d+ с$/;
       await expect(timer).toBeHidden();
-      await button(anna, 'ОТВЕТИТЬ').click();
-      await expect(timer).toHaveText(answerTime);
+      await button(host, 'Разрешить ответы').click();
+      await expect(timer).toHaveText(remainingTime);
       const firstTick = await timer.innerText();
       await expect(timer).not.toHaveText(firstTick);
       await button(host, 'Пауза').click();
@@ -99,10 +129,12 @@ test('партия с двумя игроками от входа до итог�
       await expect(board.locator('#status-text')).toHaveText('Пауза');
       await expect(timer).toBeHidden();
       await button(host, 'Продолжить').click();
-      await expect(timer).toHaveText(answerTime);
+      await expect(timer).toHaveText(remainingTime);
       await board.reload();
-      await expect(timer).toHaveText(answerTime);
+      await expect(timer).toHaveText(remainingTime);
+      await button(anna, 'ОТВЕТИТЬ').click();
       await expect(button(host, 'Верно')).toBeVisible();
+      await expect(timer).toBeHidden();
       await host.reload();
       await button(host, 'Верно').click();
       await expect(score(board, 'Анна')).toHaveText('100');
@@ -158,7 +190,7 @@ test('партия с двумя игроками от входа до итог�
       await expect(board.getByText('Ставок: 2/2', { exact: true })).toBeVisible();
       await expect(board.getByText('Столица Австралии?', { exact: true })).toHaveCount(0);
       await button(host, 'Открыть вопрос (30 сек на ответы)').click();
-      await expect(board.getByRole('timer')).toHaveText(/^\d+ с$/);
+      await expect(board.getByRole('timer')).toBeHidden();
       for (const [player, answer] of [[anna, 'Канберра'], [boris, 'Сидней']]) {
         await player.getByPlaceholder('Твой ответ…').fill(answer);
         await button(player, 'Отправить').click();
