@@ -81,7 +81,9 @@ http {
 `);
     nginxArgs = ['-p', prefix.replaceAll('\\', '/') + '/', '-c', 'test.conf', '-e', 'stderr'];
     const valid = spawnSync(process.env.NGINX_BIN, [...nginxArgs, '-t'], { encoding: 'utf8', windowsHide: true });
-    assert.equal(valid.status, 0, valid.stderr);
+    const configLog = [valid.stdout, valid.stderr, valid.error?.message].filter(Boolean).join('\n');
+    fs.writeFileSync(path.join(prefix, 'logs/config-test.log'), configLog);
+    assert.equal(valid.status, 0, configLog);
     nginx = spawn(process.env.NGINX_BIN, [...nginxArgs, '-g', 'daemon off;'], { windowsHide: true, stdio: 'ignore' });
     base = `http://127.0.0.1:${proxyPort}`;
     for (let n = 0; n < 100; n++) { try { if ((await fetch(base + '/healthz')).ok) break; } catch {} await sleep(50); }

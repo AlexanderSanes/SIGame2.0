@@ -30,8 +30,21 @@ jobs:
       - name: Проверить игру в изолированном стенде
         env:
           NGINX_BIN: /usr/sbin/nginx
+          TEST_TMPDIR: ${{ runner.temp }}
         run: node scripts/test-all.mjs
       - name: Установить Chromium для браузерных тестов
         run: npx playwright install --with-deps --only-shell chromium
       - name: Проверить партию в браузере
+        env:
+          TMPDIR: ${{ runner.temp }}
         run: npm run test:browser
+      - name: Сохранить диагностику при сбое
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sigame-test-diagnostics-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/sigame-stability-*/nginx/logs/*.log
+            ${{ runner.temp }}/sigame-tests-*/test-results/**/trace.zip
+          if-no-files-found: ignore
+          retention-days: 7
