@@ -1,4 +1,5 @@
 import * as game from '../game.js';
+import { REACTION_EMOJIS, REACTION_COOLDOWN_MS } from '../../client/shared/reactions.js';
 
 const clampInt = (v, min, max, fallback) => {
   const n = Number.parseInt(v, 10);
@@ -357,21 +358,20 @@ export function registerGameHandlers(io, socket, rooms) {
 
   // ---------- реакции ----------
 
-  const REACTIONS = ['👍', '😂', '😮', '👏', '🔥'];
-
-  // reaction:send { emoji } → reaction:show всем; не чаще раза в 3 секунды на игрока
+  // reaction:send { emoji } → reaction:show всем с лимитом на профиль игрока
   socket.on('reaction:send', (payload, ack) => {
     const done = reply(ack);
     if (!isPlayer()) return done({ ok: false, error: 'Только игроки отправляют реакции' });
     const room = roomOf();
     if (!room) return done({ ok: false, error: 'Комната не найдена' });
     const emoji = payload?.emoji;
-    if (!REACTIONS.includes(emoji)) return done({ ok: false, error: 'Неизвестная реакция' });
+    if (!REACTION_EMOJIS.includes(emoji)) return done({ ok: false, error: 'Неизвестная реакция' });
     const player = room.players.get(socket.data.playerId);
     if (!player) return done({ ok: false, error: 'Игрок не найден' });
     const now = Date.now();
-    if (player._lastReactionAt && now - player._lastReactionAt < 3000) {
-      return done({ ok: false, error: 'Не так быстро', retryAfterMs: 3000 - (now - player._lastReactionAt) });
+    const elapsed = now - (player._lastReactionAt ?? -Infinity);
+    if (elapsed < REACTION_COOLDOWN_MS) {
+      return done({ ok: false, error: 'Не так быстро', retryAfterMs: REACTION_COOLDOWN_MS - elapsed });
     }
     player._lastReactionAt = now;
     io.to(room.id).emit('reaction:show', { playerId: player.id, nick: player.nick, emoji });

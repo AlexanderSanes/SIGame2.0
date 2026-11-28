@@ -220,17 +220,19 @@ async function main() {
     const { host, players } = await setupRoom(['Аня']);
     const [a] = players;
     const shown = wait(host, 'reaction:show');
-    let r = await call(a.socket, 'reaction:send', { emoji: '🔥' });
-    check('реакция принята', r.ok === true);
+    const [first, rapid] = await Promise.all([
+      call(a.socket, 'reaction:send', { emoji: '🔥' }),
+      call(a.socket, 'reaction:send', { emoji: '👍' }),
+    ]);
+    check('реакция принята', first.ok === true);
     const sh = await shown;
     check('reaction:show долетел с ником и эмодзи', sh.emoji === '🔥' && sh.nick === 'Аня');
-    r = await call(a.socket, 'reaction:send', { emoji: '👍' });
-    check('антиспам: чаще раза в 3 сек отклонено', r.ok === false && r.retryAfterMs > 0);
-    r = await call(a.socket, 'reaction:send', { emoji: '💩' });
+    check('реакция раньше 100 мс отклонена', rapid.ok === false && rapid.retryAfterMs > 0 && rapid.retryAfterMs <= 100);
+    let r = await call(a.socket, 'reaction:send', { emoji: '💩' });
     check('эмодзи вне списка отклонён', r.ok === false);
-    await sleep(3100);
+    await sleep(120);
     r = await call(a.socket, 'reaction:send', { emoji: '👍' });
-    check('после 3 сек реакция снова принимается', r.ok === true);
+    check('после интервала 100 мс реакция снова принимается', r.ok === true);
     host.close(); a.socket.close();
   }
 

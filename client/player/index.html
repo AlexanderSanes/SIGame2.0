@@ -8,9 +8,10 @@
   <link rel="stylesheet" href="/shared/game.css">
   <link rel="stylesheet" href="/player/avatar.css">
 </head>
-<body>
+<body class="player-page">
   <main>
     <h1>Комната <span id="room-code"></span></h1>
+    <div id="player-audio" class="player-audio"></div>
 
     <div class="card" id="join-form" hidden>
       <h2>Присоединиться</h2>
@@ -91,7 +92,7 @@
     <button id="buzz-btn">ОТВЕТИТЬ</button>
   </div>
 
-  <div id="reaction-bar" class="reaction-bar" hidden></div>
+  <div id="reaction-bar" class="reaction-bar" role="group" aria-label="Реакции" hidden></div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="/player/player.js"></script>

@@ -276,11 +276,28 @@ button.success:hover { background: #46c95c; }
 .log-list li time { color: var(--accent); margin-right: 8px; font-variant-numeric: tabular-nums; }
 
 /* Табло (/room/:id/screen) — крупно, для проектора */
+.board-screen { --board-avatar-size: clamp(72px, min(18vw, 35dvh), 200px); }
 .board-screen main { max-width: 1100px; }
+.board-overview { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.board-overview:not(:has(> :not([hidden]))) { display: none; }
+.board-overview > .score-strip { flex: 1 1 220px; gap: 12px; }
 .board-screen .cell { min-height: 70px; font-size: 1.8rem; }
 .board-screen .board-theme { font-size: 1.4rem; }
 .board-screen .question-text { font-size: 2.2rem; }
-.board-screen .score-chip { font-size: 1.3rem; padding: 8px 18px 8px 8px; }
+.board-screen .score-chip {
+  flex-direction: column;
+  width: calc(var(--board-avatar-size) + 16px);
+  border-radius: var(--radius);
+  padding: 8px;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  text-align: center;
+}
+.board-screen :is(.score-chip, .standing-row) .avatar {
+  max-width: var(--board-avatar-size);
+  max-height: var(--board-avatar-size);
+}
+.board-screen :is(.score-chip, .standing-row) .nick { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.board-screen #standings { display: grid; gap: 12px; }
 
 /* Кнопка в режиме фальстарта: «взведена» до сигнала ведущего */
 #buzz-btn.armed { background: #b8892a; animation: none; }
@@ -306,13 +323,18 @@ button.success:hover { background: #46c95c; }
   font-size: 18px; padding: 4px 8px; cursor: pointer;
 }
 
+.player-page main { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+.player-audio { align-self: flex-end; margin-top: -8px; max-width: 100%; }
+.player-audio > .audio-settings { position: static; }
+.player-audio > .audio-settings[open] { width: min(280px, calc(100vw - 32px)); }
+.player-page .connection-status { bottom: calc(3px + env(safe-area-inset-bottom, 0px)); }
+
 .reaction-bar {
-  position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
-  display: flex; gap: 8px; z-index: 50;
+  position: fixed; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+  display: flex; gap: clamp(4px, 2vw, 8px); z-index: 50;
   background: rgba(30, 34, 53, 0.9); border-radius: 12px; padding: 6px 10px;
 }
-.reaction-btn { font-size: 24px; background: none; border: none; cursor: pointer; padding: 2px 6px; }
-.reaction-btn:disabled { opacity: 0.4; cursor: default; }
+.reaction-btn { font-size: 24px; min-width: 42px; min-height: 44px; background: none; padding: 2px 6px; touch-action: manipulation; }
 
 .reaction-float {
   position: fixed; bottom: 15%; z-index: 70; pointer-events: none;
@@ -335,7 +357,6 @@ button.success:hover { background: #46c95c; }
 .danger-zone{border-top:1px solid #3c4055;padding-top:12px}.danger-zone summary{cursor:pointer;padding:10px 0;color:var(--text-dim)}
 #buzz-open-btn,#close-question-btn{background:#3567ed;box-shadow:0 4px 18px #3567ed30}
 .board-screen .question-text{font-size:clamp(1.7rem,4vw,3.8rem);max-width:36ch;margin:auto;text-wrap:balance}
-.board-screen .score-strip{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:5}
 .question-text{overflow-wrap:anywhere}.score-chip.winner{background:#443918;box-shadow:0 0 18px #ffcc4430}
 button:focus-visible,summary:focus-visible{outline:3px solid #b4c5ff;outline-offset:3px}
 .connection-status{position:fixed;bottom:3px;right:8px;z-index:70;font-size:11px;color:#7ee787;background:var(--bg);padding:3px 6px;border-radius:6px}

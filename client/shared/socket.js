@@ -10,7 +10,7 @@ export function call(event, payload) {
   return new Promise((resolve, reject) => {
     socket.timeout(10000).emit(event, payload, (err, res) => {
       if (err) return reject(new Error('Сервер не отвечает'));
-      if (!res?.ok) return reject(new Error(res?.error || 'Неизвестная ошибка'));
+      if (!res?.ok) return reject(new Error(res?.error || 'Неизвестная ошибка', { cause: res }));
       resolve(res);
     });
   });
@@ -37,4 +37,6 @@ for(const [key,label] of [['effects','Эффекты'],['media','Медиа']]){
  const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='1';slider.step='.05';slider.value=localStorage.getItem(`sigame:${key}-volume`)??'1';slider.setAttribute('aria-label',label);
  slider.addEventListener('input',()=>{localStorage.setItem(`sigame:${key}-volume`,slider.value);if(key==='media')document.querySelectorAll('audio,video').forEach(el=>el.volume=Number(slider.value));});row.append(slider);audioSettings.append(row);
 }
-const ping=document.createElement('button');ping.textContent='Проверить связь';ping.addEventListener('click',async()=>{const start=performance.now();try{await call('diagnostics:ping',{});ping.textContent=`Задержка: ${Math.round(performance.now()-start)} мс`;}catch{ping.textContent='Нет ответа. Проверьте сеть';}});audioSettings.append(ping);document.body.append(audioSettings);
+const ping=document.createElement('button');ping.textContent='Проверить связь';ping.addEventListener('click',async()=>{const start=performance.now();try{await call('diagnostics:ping',{});ping.textContent=`Задержка: ${Math.round(performance.now()-start)} мс`;}catch{ping.textContent='Нет ответа. Проверьте сеть';}});audioSettings.append(ping);
+const audioContainer = document.getElementById('player-audio') ?? document.body;
+audioContainer.append(audioSettings);

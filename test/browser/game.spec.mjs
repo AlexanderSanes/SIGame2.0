@@ -59,6 +59,24 @@ test('партия с двумя игроками от входа до итог�
       await button(host, 'Начать игру').click();
     });
 
+    await test.step('реакции доступны при открытых настройках звука', async () => {
+      await anna.setViewportSize({ width: 320, height: 640 });
+      const reactions = anna.getByRole('group', { name: 'Реакции' });
+      const fire = button(reactions, '🔥');
+      await expect(fire).toBeVisible();
+      const sound = anna.getByText('Звук и связь', { exact: true });
+      await sound.click();
+      const [panel, bar] = await Promise.all([anna.locator('.audio-settings').boundingBox(), reactions.boundingBox()]);
+      expect(panel.y + panel.height).toBeLessThan(bar.y);
+      await fire.click();
+      const floats = board.locator('.reaction-float').filter({ hasText: '🔥' });
+      await expect(floats).toHaveCount(1);
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      await fire.click({ timeout: 750 });
+      await expect(floats).toHaveCount(2);
+      await sound.click();
+    });
+
     await test.step('разыграть обычный вопрос и кота', async () => {
       await choose(host, 'География', 100);
       await expect(host.locator('#q-answer')).toHaveText('Париж');

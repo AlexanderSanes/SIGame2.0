@@ -2,6 +2,7 @@ import { socket, call, onReconnect } from '/shared/socket.js';
 import { h, toast, avatarEl, vibrate } from '/shared/ui.js';
 import { renderMedia, preloadMedia, applyMediaControl } from '/shared/media.js';
 import { playSound, muteButton } from '/shared/sounds.js';
+import { REACTION_EMOJIS, REACTION_COOLDOWN_MS } from '/shared/reactions.js';
 import { initAvatarCrop } from './avatar.js';
 
 const roomId = new URLSearchParams(location.search).get('room')?.toUpperCase();
@@ -37,17 +38,20 @@ const S = {
   special: null, // { kind:'auction'|'final', ... }
 };
 
-const REACTION_EMOJIS = ['👍', '😂', '😮', '👏', '🔥'];
-
 // --- реакции ---
 const reactionBar = $('reaction-bar');
+let lastReactionAt = -Infinity;
 for (const emoji of REACTION_EMOJIS) {
-  const btn = h('button', { class: 'reaction-btn' }, emoji);
+  const btn = h('button', { class: 'reaction-btn', type: 'button' }, emoji);
   btn.addEventListener('click', async () => {
-    btn.disabled = true;
-    setTimeout(() => { btn.disabled = false; }, 1500);
-    const res = await call('reaction:send', { emoji });
-    if (res?.ok === false && res.retryAfterMs) toast('Не так быстро 🙂');
+    const now = performance.now();
+    if (!socket.connected || now - lastReactionAt < REACTION_COOLDOWN_MS) return;
+    lastReactionAt = now;
+    try {
+      await call('reaction:send', { emoji });
+    } catch (error) {
+      if (!error.cause?.retryAfterMs) toast(error.message, 'error');
+    }
   });
   reactionBar.append(btn);
 }

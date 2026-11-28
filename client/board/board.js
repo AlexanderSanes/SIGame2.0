@@ -7,6 +7,7 @@ import { roomJoinUrl, loadJoinQr } from '/shared/room-access.js';
 const roomId = location.pathname.match(/\/room\/([A-Z2-9]+)\/screen/i)?.[1]?.toUpperCase();
 
 const $ = (id) => document.getElementById(id);
+const AVATAR_SIZE = 200;
 
 const S = { phase: null, players: [], game: null, standings: null, special: null };
 let lastMediaKey = null;
@@ -37,6 +38,7 @@ async function watch() {
     $('empty').hidden = false;
     $('screen').hidden = true;
     $('room-access').hidden = true;
+    $('score-strip').hidden = true;
     $('empty-text').textContent = e.message;
   }
 }
@@ -162,11 +164,11 @@ function render() {
   const isOver = S.phase === 'game_over';
   $('screen').hidden = isOver;
   $('over').hidden = !isOver;
+  renderScores();
   if (isOver) {
     renderStandings();
     return;
   }
-  renderScores();
   renderBoard();
   renderSpecial();
   renderQuestion();
@@ -199,16 +201,25 @@ function renderSpecial() {
 function renderScores() {
   const strip = $('score-strip');
   strip.replaceChildren();
+  strip.hidden = true;
+  if (S.phase === 'game_over') return;
   for (const p of S.players) {
     if (p.role === 'spectator') continue;
     strip.append(
       h('span', { class: `score-chip${S.game?.buzz.winnerId === p.id ? ' winner' : ''}` },
-        avatarEl(p, 40),
-        h('span', {}, p.nick),
+        boardAvatar(p),
+        h('span', { class: 'nick' }, p.nick),
         h('span', { class: `points${p.score < 0 ? ' negative' : ''}` }, String(p.score)),
       ),
     );
   }
+  strip.hidden = strip.childElementCount === 0;
+}
+
+function boardAvatar(player) {
+  const avatar = avatarEl(player, AVATAR_SIZE);
+  if (!player.avatarUrl) avatar.style.fontSize = 'calc(var(--board-avatar-size) / 2)';
+  return avatar;
 }
 
 function renderBoard() {
@@ -279,8 +290,8 @@ function renderStandings() {
     box.append(
       h('div', { class: `standing-row${row.place === 1 ? ' first' : ''}` },
         h('span', { class: 'place' }, `${row.place}.`),
-        avatarEl(row, 48),
-        h('span', {}, row.nick),
+        boardAvatar(row),
+        h('span', { class: 'nick' }, row.nick),
         h('span', { class: 'points' }, String(row.score)),
       ),
     );

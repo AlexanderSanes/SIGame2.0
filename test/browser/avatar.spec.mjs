@@ -73,6 +73,14 @@ test('фото из камеры до 5 МБ кадрируется пальце
     });
     expect([result.width, result.height]).toEqual([256, 256]);
     expect(result.color[0]).toBeGreaterThan(result.color[2]);
+
+    const board = await host.context().newPage();
+    await board.goto(await host.getByRole('link', { name: 'Открыть табло' }).getAttribute('href'));
+    const boardAvatar = board.locator('#score-strip img');
+    await expect(boardAvatar).toHaveCSS('width', '200px');
+    await expect(boardAvatar).toHaveCSS('height', '200px');
+    await board.setViewportSize({ width: 390, height: 640 });
+    await expect(boardAvatar).toHaveCSS('width', '72px');
   } finally {
     await phone.close();
   }

@@ -13,17 +13,18 @@
       <p class="center" id="empty-text">Подключение к комнате…</p>
     </div>
 
-    <div class="card room-access" id="room-access" hidden>
-      <img class="room-qr" id="qr" alt="QR-код для входа игрокам" hidden>
-      <div class="room-access-info">
-        <div>Вход для игроков</div>
-        <div class="room-code" id="room-code"></div>
+    <div class="board-overview">
+      <div class="card room-access" id="room-access" hidden>
+        <img class="room-qr" id="qr" alt="QR-код для входа игрокам" hidden>
+        <div class="room-access-info">
+          <div>Вход для игроков</div>
+          <div class="room-code" id="room-code"></div>
+        </div>
       </div>
+      <div class="score-strip" id="score-strip" hidden></div>
     </div>
 
     <div id="screen" hidden>
-      <div class="score-strip" id="score-strip"></div>
-
       <div class="card" id="board-card" hidden>
         <h2 id="board-round"></h2>
         <div class="board-table" id="board-grid"></div>
