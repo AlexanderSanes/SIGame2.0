@@ -62,14 +62,31 @@ try {
       .replace('127.0.0.1:3000', `127.0.0.1:${port}`).replace('listen 80;', `listen 127.0.0.1:${proxyPort};`)
       .replaceAll('/etc/nginx/sigame.htpasswd', path.join(prefix, 'passwords').replaceAll('\\', '/'));
     fs.writeFileSync(path.join(prefix, 'passwords'), 'host:{SHA}W6ph5Mm5Pz8GgiULbPgzG37mj9g=\n'); // test-only password: password
-    fs.writeFileSync(path.join(prefix, 'test.conf'), `worker_processes 1;\nevents { worker_connections 128; }\nhttp { ${config} }`);
-    nginxArgs = ['-p', prefix.replaceAll('\\', '/') + '/', '-c', 'test.conf'];
+    // Пакетный nginx может использовать абсолютные системные пути по умолчанию даже с -p.
+    fs.writeFileSync(path.join(prefix, 'test.conf'), `
+pid logs/nginx.pid;
+lock_file logs/nginx.lock;
+error_log logs/error.log;
+worker_processes 1;
+events { worker_connections 128; }
+http {
+  access_log logs/access.log;
+  client_body_temp_path temp/client_body;
+  proxy_temp_path temp/proxy;
+  fastcgi_temp_path temp/fastcgi;
+  uwsgi_temp_path temp/uwsgi;
+  scgi_temp_path temp/scgi;
+  ${config}
+}
+`);
+    nginxArgs = ['-p', prefix.replaceAll('\\', '/') + '/', '-c', 'test.conf', '-e', 'stderr'];
     const valid = spawnSync(process.env.NGINX_BIN, [...nginxArgs, '-t'], { encoding: 'utf8', windowsHide: true });
     assert.equal(valid.status, 0, valid.stderr);
     nginx = spawn(process.env.NGINX_BIN, [...nginxArgs, '-g', 'daemon off;'], { windowsHide: true, stdio: 'ignore' });
     base = `http://127.0.0.1:${proxyPort}`;
     for (let n = 0; n < 100; n++) { try { if ((await fetch(base + '/healthz')).ok) break; } catch {} await sleep(50); }
     check('nginx: конфигурация валидна, healthcheck проходит через proxy', (await fetch(base + '/healthz')).ok);
+    check('nginx: PID тестового процесса записан в стенд', Number(fs.readFileSync(path.join(prefix, 'logs/nginx.pid'), 'utf8')) === nginx.pid);
     check('nginx: редактор требует авторизацию', (await fetch(base + '/packs/')).status === 401);
     check('nginx: авторизованный редактор открывается', (await fetch(base + '/packs/', { headers: { Authorization: 'Basic ' + Buffer.from('host:password').toString('base64') } })).ok);
   }
