@@ -5,7 +5,10 @@ const source=fs.readFileSync(new URL('../client/host/host.js',import.meta.url),'
 const nodes=new Map();const calls=[];const notifications=[];let fail=false;
 const $=id=>{if(!nodes.has(id))nodes.set(id,{value:'7',checked:false,addEventListener(e,fn){this[e]=fn;}});return nodes.get(id);};
 const context=vm.createContext({$,S:{},toast:(...a)=>notifications.push(a),call:async(event,payload)=>{calls.push(event);if(fail)throw Error('Ошибка сохранения');return {settings:payload};}});
-vm.runInContext(source.slice(source.indexOf('async function saveSettings('),source.indexOf('// ---------- Загрузка медиафайлов')),context);
+const settingsStart = source.indexOf('async function saveSettings(');
+const settingsEnd = source.indexOf('// ---------- Кнопки управления', settingsStart);
+assert.ok(settingsStart >= 0 && settingsEnd > settingsStart, 'Нужен блок обработчиков настроек ведущего');
+vm.runInContext(source.slice(settingsStart, settingsEnd), context);
 assert.equal($('set-answer-time').change,undefined);
 await $('save-settings').click();assert.deepEqual(calls,['settings:update']);assert.equal(notifications[0][0],'Настройки сохранены');
 calls.length=0;notifications.length=0;

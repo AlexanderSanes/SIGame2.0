@@ -295,21 +295,6 @@ button.success:hover { background: #46c95c; }
 .q-media .media-youtube { width: 100%; max-width: 720px; aspect-ratio: 16 / 9; border: none; border-radius: var(--radius); }
 .q-media .media-unlock { width: auto; padding: 12px 24px; }
 
-/* Загрузка медиафайлов у ведущего */
-.upload-progress {
-  height: 8px;
-  background: var(--bg-input);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-top: 10px;
-}
-.upload-progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
-.media-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
-.media-item { display: flex; align-items: center; gap: 10px; background: var(--bg-input); border-radius: var(--radius); padding: 6px 10px; }
-.media-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; }
-.media-kind { width: 40px; text-align: center; font-size: 1.3rem; color: var(--accent); }
-.media-url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; color: var(--muted, #8b93ad); }
-
 /* Табло: медиа крупнее */
 .board-screen .q-media .media-img { max-height: 50dvh; }
 .board-screen .q-media .media-youtube { max-width: 900px; }

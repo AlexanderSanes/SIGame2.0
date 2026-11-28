@@ -104,74 +104,6 @@ $('start-btn').addEventListener('click', async () => {
   }
 });
 
-// ---------- Загрузка медиафайлов ----------
-const uploadedMedia = []; // { url, kind, bytes }
-$('upload-input').addEventListener('change', (e) => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  const kind = file.type.split('/')[0];
-  if (!['image', 'audio', 'video'].includes(kind)) {
-    toast('Поддерживаются только изображения, аудио и видео', 'error');
-    return;
-  }
-  uploadFile(file, kind);
-});
-
-function uploadFile(file, kind) {
-  const progress = $('upload-progress');
-  const bar = $('upload-progress-bar');
-  progress.hidden = false;
-  bar.style.width = '0%';
-  const xhr = new XMLHttpRequest();
-  xhr.open('POST', `/api/upload?room=${roomId}&kind=${kind}`);
-  xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-  xhr.setRequestHeader('x-host-token', hostToken);
-  xhr.upload.onprogress = (e) => {
-    if (e.lengthComputable) bar.style.width = `${Math.round((e.loaded / e.total) * 100)}%`;
-  };
-  xhr.onload = () => {
-    progress.hidden = true;
-    let res = {};
-    try { res = JSON.parse(xhr.responseText); } catch { /* не-json */ }
-    if (xhr.status === 200 && res.ok) {
-      uploadedMedia.push({ url: res.url, kind, bytes: res.bytes });
-      renderMediaList();
-      toast('Файл загружен');
-    } else {
-      toast(res.error || `Ошибка загрузки (${xhr.status})`, 'error');
-    }
-  };
-  xhr.onerror = () => {
-    progress.hidden = true;
-    toast('Ошибка сети при загрузке', 'error');
-  };
-  xhr.send(file);
-}
-
-function renderMediaList() {
-  const list = $('media-list');
-  list.replaceChildren();
-  for (const item of uploadedMedia) {
-    const preview = item.kind === 'image'
-      ? h('img', { class: 'media-thumb', src: item.url, alt: '' })
-      : h('span', { class: 'media-kind' }, item.kind === 'audio' ? '♪' : '▶');
-    list.append(
-      h('li', { class: 'media-item' },
-        preview,
-        h('code', { class: 'media-url' }, item.url),
-        h('button', {
-          class: 'mini secondary',
-          onclick: async () => {
-            const ok = await copyText(item.url);
-            toast(ok ? 'Ссылка скопирована' : 'Скопируйте вручную', ok ? 'info' : 'error');
-          },
-        }, 'Копировать'),
-      ),
-    );
-  }
-}
-
 // ---------- Кнопки управления ----------
 const act = (event, payload = {}) => () => call(event, payload).catch((e) => toast(e.message, 'error'));
 $('buzz-open-btn').addEventListener('click', act('buzz:open'));
@@ -396,7 +328,6 @@ function render() {
   document.body.dataset.phase = S.phase;
   const inLobby = S.phase === 'lobby';
   const isOver = S.phase === 'game_over';
-  $('media-card').hidden = !inLobby;
   $('settings-card').hidden = !inLobby;
   $('players-card').hidden = !inLobby;
   $('game-panel').hidden = inLobby || isOver;
