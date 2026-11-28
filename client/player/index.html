@@ -6,6 +6,7 @@
   <title>Игрок — Своя игра</title>
   <link rel="stylesheet" href="/shared/style.css">
   <link rel="stylesheet" href="/shared/game.css">
+  <link rel="stylesheet" href="/player/avatar.css">
 </head>
 <body>
   <main>
@@ -13,15 +14,16 @@
 
     <div class="card" id="join-form" hidden>
       <h2>Присоединиться</h2>
-      <canvas id="avatar-canvas" class="avatar-preview" width="256" height="256"></canvas>
-      <label class="file-label">
-        Выбрать аватарку (необязательно)
-        <input type="file" id="avatar-input" accept="image/jpeg,image/png,image/webp" hidden>
-      </label>
+      <canvas id="avatar-canvas" class="avatar-preview" width="256" height="256" role="img" aria-label="Предпросмотр аватарки"></canvas>
+      <div class="avatar-actions">
+        <button type="button" id="avatar-choose" class="secondary">Выбрать аватарку</button>
+        <button type="button" id="avatar-edit" class="secondary" hidden>Изменить кадр</button>
+      </div>
+      <input type="file" id="avatar-input" accept="image/*" hidden>
       <input type="text" id="nick-input" placeholder="Твой ник (2–20 символов)"
              maxlength="20" autocomplete="off">
       <button id="join-btn">Войти в игру</button>
-      <div class="error-text" id="error"></div>
+      <div class="error-text" id="error" role="status"></div>
     </div>
 
     <div id="lobby" hidden>
@@ -69,6 +71,21 @@
       <a class="btn" href="/">На главную</a>
     </div>
   </main>
+
+  <dialog id="avatar-crop" class="avatar-crop" aria-labelledby="avatar-crop-title" aria-describedby="avatar-crop-help">
+    <div class="avatar-crop-content">
+      <h2 id="avatar-crop-title">Кадрирование аватарки</h2>
+      <p id="avatar-crop-help" class="muted">Двигайте фото в рамке пальцем, мышью или стрелками.</p>
+      <div id="avatar-stage" class="avatar-stage" tabindex="0" aria-label="Положение фотографии" role="group">
+        <canvas id="avatar-crop-canvas" width="256" height="256" aria-hidden="true"></canvas>
+      </div>
+      <label class="avatar-zoom">Масштаб <input type="range" id="avatar-zoom" min="1" max="3" step="0.01" value="1"></label>
+      <div class="avatar-actions">
+        <button type="button" id="avatar-cancel" class="secondary">Отмена</button>
+        <button type="button" id="avatar-apply">Применить</button>
+      </div>
+    </div>
+  </dialog>
 
   <div id="buzz-overlay" hidden>
     <button id="buzz-btn">ОТВЕТИТЬ</button>

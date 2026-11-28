@@ -96,6 +96,8 @@ async function main() {
   check('несуществующая комната отклоняется', !badRoom.ok);
   const badAvatar = await call(dup, 'room:join', { roomId, nick: 'НормНик', avatar: 'data:image/gif;base64,R0lGOD' });
   check('gif-аватар отклоняется', !badAvatar.ok && /jpg|png|webp/.test(badAvatar.error));
+  const wrongFormat = await call(dup, 'room:join', { roomId, nick: 'НормНик', avatar: TINY_AVATAR.replace('image/png', 'image/jpeg') });
+  check('аватар с неверно указанным форматом отклоняется', !wrongFormat.ok && wrongFormat.error.includes('не соответствует'));
   dup.disconnect();
 
   // 4. Кик

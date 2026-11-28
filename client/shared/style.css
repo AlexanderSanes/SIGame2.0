@@ -130,23 +130,6 @@ input[type='text']:focus { border-color: var(--accent); }
   font-weight: 700;
 }
 
-/* Аватар-превью в форме */
-.avatar-preview {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--bg-input);
-  align-self: center;
-}
-.file-label {
-  text-align: center;
-  color: var(--accent);
-  cursor: pointer;
-  font-weight: 600;
-  padding: 8px;
-}
-
 /* Подключение к комнате */
 .room-access { flex-direction: row; flex-wrap: wrap; align-items: center; }
 .room-access-info { min-width: 0; }
@@ -190,7 +173,28 @@ input[type='text']:focus { border-color: var(--accent); }
 
 .connection-status{position:fixed;bottom:3px;right:8px;z-index:70;font-size:11px;color:#7ee787;background:var(--bg);padding:3px 6px;border-radius:6px}.connection-status[data-online="false"]{color:#ffc266}.view-controls{position:fixed;top:8px;left:8px;display:flex;gap:4px;z-index:60}.view-controls button{padding:4px 8px;background:var(--bg-input);min-height:36px}
 
-.audio-settings{position:fixed;bottom:26px;right:8px;z-index:70;background:var(--bg-card);padding:8px;border-radius:8px;font-size:.8rem}.audio-settings summary{cursor:pointer}.audio-settings label{display:flex;gap:8px;align-items:center;margin:8px 0}.audio-settings button{min-height:32px;font-size:.8rem;padding:6px}
+.audio-settings {
+  position: fixed;
+  bottom: 26px;
+  right: 8px;
+  z-index: 70;
+  background: var(--bg-card);
+  padding: 8px;
+  border-radius: 8px;
+  font-size: .8rem;
+}
+.audio-settings[open] { width: min(280px, calc(100% - 16px)); padding: 12px; }
+.audio-settings summary { cursor: pointer; }
+.audio-settings label {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin-block: 6px;
+}
+.audio-settings input[type='range'] { width: 100%; min-width: 0; margin: 0; accent-color: var(--accent); }
+.audio-settings button { width: 100%; min-height: 36px; font-size: .8rem; padding: 6px 10px; }
 
 /* Главная: выбор пакета */
 .pack-field { display: flex; flex-direction: column; gap: 10px; font-size: .9rem; color: var(--text-dim); min-width: 0; }

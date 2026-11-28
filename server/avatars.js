@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { config } from '../config.js';
+import { sniff } from './media.js';
 
 fs.mkdirSync(config.avatarsDir, { recursive: true });
 
@@ -24,6 +25,7 @@ export function saveAvatar(playerId, dataUrl) {
   const buffer = Buffer.from(base64, 'base64');
   if (buffer.length === 0) throw new Error('Аватар: пустой файл');
   if (buffer.length > config.maxAvatarBytes) throw new Error('Аватар: максимум 2 МБ');
+  if (sniff(buffer)?.ext !== EXT_BY_MIME[mime].slice(1)) throw new Error('Аватар: файл не соответствует формату изображения');
   const fileName = `${playerId}${EXT_BY_MIME[mime]}`;
   fs.writeFileSync(path.join(config.avatarsDir, fileName), buffer);
   return `/avatars/${fileName}`;

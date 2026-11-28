@@ -2,6 +2,7 @@ import { socket, call, onReconnect } from '/shared/socket.js';
 import { h, toast, avatarEl, vibrate } from '/shared/ui.js';
 import { renderMedia, preloadMedia, applyMediaControl } from '/shared/media.js';
 import { playSound, muteButton } from '/shared/sounds.js';
+import { initAvatarCrop } from './avatar.js';
 
 const roomId = new URLSearchParams(location.search).get('room')?.toUpperCase();
 const storageKey = `sigame:player:${roomId}`;
@@ -14,13 +15,12 @@ const overEl = $('over');
 const gone = $('gone');
 const errorEl = $('error');
 const nickInput = $('nick-input');
-const avatarInput = $('avatar-input');
-const avatarCanvas = $('avatar-canvas');
+const joinButton = $('join-btn');
+const avatarCrop = initAvatarCrop(joinButton, errorEl);
 const playerList = $('player-list');
 const buzzOverlay = $('buzz-overlay');
 const buzzBtn = $('buzz-btn');
 
-let avatarDataUrl = null;
 let myId = null;
 let countdownTimer = null;
 let currentPlayers = [];
@@ -61,52 +61,29 @@ if (!roomId) {
   tryResume();
 }
 
-// ---------- Аватар: центр-кроп в квадрат + сжатие до 256px ----------
-avatarInput.addEventListener('change', () => {
-  const file = avatarInput.files[0];
-  if (!file) return;
-  if (file.size > 2 * 1024 * 1024) {
-    errorEl.textContent = 'Файл больше 2 МБ';
-    avatarInput.value = '';
-    return;
-  }
-  const img = new Image();
-  img.onload = () => {
-    const side = Math.min(img.width, img.height);
-    const sx = (img.width - side) / 2;
-    const sy = (img.height - side) / 2;
-    const ctx = avatarCanvas.getContext('2d');
-    ctx.clearRect(0, 0, 256, 256);
-    ctx.drawImage(img, sx, sy, side, side, 0, 0, 256, 256);
-    avatarDataUrl = avatarCanvas.toDataURL('image/jpeg', 0.85);
-    URL.revokeObjectURL(img.src);
-  };
-  img.onerror = () => {
-    errorEl.textContent = 'Не удалось прочитать картинку';
-    avatarInput.value = '';
-  };
-  img.src = URL.createObjectURL(file);
-});
-
 // ---------- Вход ----------
-$('join-btn').addEventListener('click', async () => {
+joinButton.addEventListener('click', async () => {
   errorEl.textContent = '';
   const nick = nickInput.value.trim();
   if (nick.length < 2) {
     errorEl.textContent = 'Ник: минимум 2 символа';
     return;
   }
+  joinButton.disabled = true;
   try {
-    const res = await call('room:join', { roomId, nick, avatar: avatarDataUrl });
+    const res = await call('room:join', { roomId, nick, avatar: avatarCrop.getAvatar() });
     myId = res.playerId;
     localStorage.setItem(storageKey, JSON.stringify({
       playerId: res.playerId,
       sessionToken: res.sessionToken,
     }));
+    avatarCrop.releaseSource();
     applyState(res.state);
   } catch (e) {
     if (e.message === 'Комната не найдена') showGone('Комната не найдена');
     else errorEl.textContent = e.message;
+  } finally {
+    joinButton.disabled = false;
   }
 });
 
