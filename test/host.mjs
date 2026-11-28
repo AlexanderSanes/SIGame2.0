@@ -82,8 +82,8 @@ async function main() {
   // --- undo после «верно» ---
   await call(host, 'answer:judge', { correct: true });
   state = await hostState(host, roomId, hostToken);
-  check('верно: +100, переход к полю, picker — ответивший',
-    state.phase === 'board'
+  check('верно: +100, показ ответа, picker — ответивший',
+    state.phase === 'reveal' && state.game.revealed
     && state.players.find((p) => p.id === aId).score === 100
     && state.game.pickerId === aId);
 
@@ -97,6 +97,7 @@ async function main() {
   await call(host, 'answer:judge', { correct: true });
   state = await hostState(host, roomId, hostToken);
   check('повторный вердикт после undo работает', state.players.find((p) => p.id === aId).score === 100);
+  await call(host, 'question:close', {});
 
   // --- ручная корректировка и её undo ---
   await call(host, 'score:adjust', { playerId: aId, delta: 250 });
@@ -137,6 +138,7 @@ async function main() {
   const resumedPress = await call(pa, 'buzz:press', {});
   check('после продолжения нажатие принимается', resumedPress.accepted);
   await call(host, 'answer:judge', { correct: true }); // Аня +200 → 550
+  await call(host, 'question:close', {});
 
   // --- зритель: не жмёт кнопку, не в standings ---
   const toSpec = await call(host, 'player:setRole', { playerId: bId, role: 'spectator' });

@@ -113,6 +113,7 @@ http {
   check('через 10 секунд без отвечающего кнопка снова открыта', r.state.phase === 'buzz' && r.state.game.buzz.open);
   check('отключение не списало очки', r.state.players.find((p) => p.id === pa.playerId).score === 0);
   await ok(b, 'buzz:press'); await ok(host, 'answer:judge', { correct: true });
+  await ok(host, 'question:close');
   await ok(host, 'board:select', { themeIdx: 0, qIdx: 2 });
   await ok(host, 'buzz:open');
   await ok(host, 'game:pause');
@@ -127,6 +128,9 @@ http {
   check('после рестарта восстановлены токены, счёт и текущий отвечающий', hr.state.phase === 'answer' && hr.state.game.buzz.winnerId === pb.playerId && br.state.players.find((p) => p.id === pb.playerId).score === 100);
   await ok(hr.s, 'answer:judge', { correct: true });
   check('игра после рестарта продолжается с правильным начислением', (await resume(bt)).state.players.find((p) => p.id === pb.playerId).score === 400);
+  await restart(); hr = await resume(ht); br = await resume(bt); ar = await resume(at);
+  check('показ правильного ответа сохраняется после рестарта', br.state.phase === 'reveal' && br.state.game.revealed && Boolean(br.state.game.question?.answer));
+  await ok(hr.s, 'question:close');
   await ok(hr.s, 'board:select', { themeIdx: 1, qIdx: 0 });
   await ok(br.s, 'auction:bet', { amount: 200 });
   await restart(); hr = await resume(ht); br = await resume(bt); ar = await resume(at);

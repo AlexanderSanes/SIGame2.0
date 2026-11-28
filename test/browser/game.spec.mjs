@@ -107,6 +107,11 @@ test('партия с двумя игроками от входа до итог�
       await button(host, 'Верно').click();
       await expect(score(board, 'Анна')).toHaveText('100');
       await expect(timer).toBeHidden();
+      await expect(board.locator('#q-answer')).toHaveText('Ответ: Париж');
+      await board.reload();
+      await expect(board.locator('#q-answer')).toHaveText('Ответ: Париж');
+      await button(host, 'К полю').click();
+      await expect(board.locator('#q-answer')).toBeHidden();
 
       await choose(anna, 'География', 200);
       await anna.getByLabel('Кому передать').selectOption({ label: 'Борис' });
@@ -114,6 +119,7 @@ test('партия с двумя игроками от входа до итог�
       await button(boris, '300').click();
       await button(host, 'Верно').click();
       await expect(score(board, 'Борис')).toHaveText('300');
+      await button(host, 'К полю').click();
     });
 
     await test.step('обновить лимит по счёту и разыграть аукцион', async () => {
@@ -139,6 +145,7 @@ test('партия с двумя игроками от входа до итог�
       await expect(host.locator('#status-text')).toHaveText('Отвечает: Борис');
       await button(host, 'Верно').click();
       await expect(score(board, 'Борис')).toHaveText('520');
+      await button(host, 'К полю').click();
     });
 
     await test.step('провести финал и показать итоги всем ролям', async () => {

@@ -471,6 +471,10 @@ function renderQuestion() {
       });
     }
   }
+  if (!g.revealed && lastAnswerRendered) {
+    lastAnswerRendered = false;
+    $('q-answer-media').replaceChildren();
+  }
   if (g.revealed && g.question.answerMedia?.length && !lastAnswerRendered) {
     lastAnswerRendered = true;
     renderMedia($('q-answer-media'), g.question.answerMedia, { interactive: false });
@@ -484,7 +488,7 @@ function renderQuestion() {
     final: 'Финальный раунд ↓',
     buzz: 'Приём ответов…',
     answer: winner ? `Отвечает: ${winner.nick}` : '',
-    reveal: 'Вопрос сгорел / никто не ответил верно',
+    reveal: g.revealed ? '' : 'Вопрос сгорел / никто не ответил верно',
   };
   $('status-text').textContent = g.paused ? 'Пауза' : texts[S.phase] || '';
 

@@ -402,7 +402,11 @@ function applyVerdict(io, rooms, room, correct, { auto = false } = {}) {
 
   if (correct) {
     g.pickerId = winnerId;
-    advance(io, rooms, room);
+    transition(room, 'reveal');
+    g.paused = false;
+    g.pausedRemainingMs = null;
+    g.deadlineTs = null;
+    revealAnswer(io, rooms, room);
     return;
   }
 

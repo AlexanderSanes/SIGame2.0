@@ -38,7 +38,7 @@ try{
  const pack=(await (await fetch(BASE+'/api/packs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(custom)})).json()).pack;
  for(const action of ['correct','close','skip','end-round'])await test('natural-final-'+action,async()=>{
   const c=await setup(1,pack.id);await c.start();await ok(c.host,'board:select',{themeIdx:0,qIdx:0});let r;
-  if(action==='correct'||action==='close'){await ok(c.host,'buzz:open');await ok(c.players[0].s,'buzz:press');r=await call(c.host,'answer:judge',{correct:action==='correct'});if(action==='close')r=await call(c.host,'question:close');}
+  if(action==='correct'||action==='close'){await ok(c.host,'buzz:open');await ok(c.players[0].s,'buzz:press');await ok(c.host,'answer:judge',{correct:action==='correct'});r=await call(c.host,'question:close');}
   else r=await call(c.host,action==='skip'?'question:skip':'round:end');
   const state=await c.state();check('natural-final-'+action,'переход в финал из '+action,r.ok&&state.phase==='final',{response:r,phase:state.phase,roundIndex:state.game?.roundIndex});
  });
@@ -65,9 +65,9 @@ try{
   await ok(c.host,'answer:judge',{correct:true});
  });
  await test('undo-last-question',async()=>{
-  const c=await setup(1,pack.id);await c.start();await ok(c.host,'board:select',{themeIdx:0,qIdx:0});await ok(c.host,'buzz:open');await ok(c.players[0].s,'buzz:press');await ok(c.host,'answer:judge',{correct:true});await ok(c.host,'score:undo');
+  const c=await setup(1,pack.id);await c.start();await ok(c.host,'board:select',{themeIdx:0,qIdx:0});await ok(c.host,'buzz:open');await ok(c.players[0].s,'buzz:press');await ok(c.host,'answer:judge',{correct:true});await ok(c.host,'question:close');await ok(c.host,'score:undo');
   let state=await c.state();check('undo-before-final-stakes','последний вердикт можно отменить до ставок финала',state.phase==='answer'&&state.players[0].score===0&&!state.game.board.themes[0].questions[0].used);
-  await ok(c.host,'answer:judge',{correct:true});state=await c.state();check('repeat-final-after-undo','после повторного ответа финал запускается снова',state.phase==='final'&&state.players[0].score===100);
+  await ok(c.host,'answer:judge',{correct:true});await ok(c.host,'question:close');state=await c.state();check('repeat-final-after-undo','после повторного ответа финал запускается снова',state.phase==='final'&&state.players[0].score===100);
  });
  await test('all-profile-sockets',async()=>{
   const c=await setup();const p=c.players[0];const extra=await connect();await ok(extra,'session:resume',{roomId:c.auth.roomId,playerId:p.playerId,sessionToken:p.sessionToken});

@@ -473,6 +473,10 @@ function renderStatus() {
       currentPlayers = renderMedia($('q-media'), g.question.media, { interactive: false });
     }
   }
+  if (!g.revealed && lastAnswerRendered) {
+    lastAnswerRendered = false;
+    $('q-answer-media').replaceChildren();
+  }
   if (g.revealed && g.question?.answerMedia?.length && !lastAnswerRendered) {
     lastAnswerRendered = true;
     renderMedia($('q-answer-media'), g.question.answerMedia, { interactive: false });

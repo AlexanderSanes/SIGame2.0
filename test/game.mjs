@@ -116,11 +116,13 @@ async function main() {
   raceCount++;
   check(`гонка #${raceCount}: ровно один победитель`, [r1.accepted, r2.accepted].filter(Boolean).length === 1);
   await call(host, 'answer:judge', { correct: true });
+  await call(host, 'question:close', {});
 
   // --- остальные 5 ячеек раунда 1 ---
   for (const [t, q] of [[0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]) {
     await raceOnce(ctx, t, q);
     await call(host, 'answer:judge', { correct: true });
+    await call(host, 'question:close', {});
   }
   const roundEvt = (await call(host, 'session:resume', { roomId, hostToken })).state;
   check('переход ко 2 раунду', roundEvt.game.roundIndex === 1 && roundEvt.phase === 'board');
@@ -129,6 +131,7 @@ async function main() {
   for (const q of [0, 1, 2]) {
     await raceOnce(ctx, 0, q);
     await call(host, 'answer:judge', { correct: true });
+    await call(host, 'question:close', {});
   }
 
   // --- неверный ответ: минус очки, блок, право второго ---
@@ -155,6 +158,7 @@ async function main() {
     anya.score === anyaBefore - 200 && boris.score === borisBefore + 200,
     `Аня ${anyaBefore}→${anya.score}, Борис ${borisBefore}→${boris.score}`);
   check('после «верно» picker = Борис', stateAfterWrong.game.pickerId === bId);
+  await call(host, 'question:close', {});
 
   // --- таймаут кнопки: вопрос сгорает ---
   await call(host, 'board:select', { themeIdx: 1, qIdx: 1 });
@@ -184,7 +188,11 @@ async function main() {
 
   // --- последняя ячейка → конец игры ---
   const overP = waitFor(host, 'game:over');
+  const answerP = waitFor(host, 'answer:reveal');
   await call(host, 'answer:judge', { correct: true });
+  const correctAnswer = await answerP;
+  check('после «верно» публикуются текст и медиа ответа', Boolean(correctAnswer.answer && correctAnswer.answerMedia.length));
+  await call(host, 'question:close', {});
   const over = await overP;
   check('game:over с итоговой таблицей', Array.isArray(over.standings) && over.standings.length === 2);
   check('места отсортированы по очкам',
@@ -197,11 +205,13 @@ async function main() {
   for (const [t, q] of [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]) {
     await raceOnce(ctx2, t, q);
     await call(ctx2.host, 'answer:judge', { correct: true });
+    await call(ctx2.host, 'question:close', {});
   }
   // раунд 2 комнаты 2: ещё 5 гонок
   for (const [t, q] of [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1]]) {
     await raceOnce(ctx2, t, q);
     await call(ctx2.host, 'answer:judge', { correct: true });
+    await call(ctx2.host, 'question:close', {});
   }
   check('всего гонок проведено: 20', raceCount === 20, `фактически ${raceCount}`);
 
