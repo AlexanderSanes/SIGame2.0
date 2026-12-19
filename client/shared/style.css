@@ -1,14 +1,14 @@
 :root {
   color-scheme: dark;
-  --bg: #080c19;
-  --bg-card: #121a2f;
-  --bg-input: #202c47;
-  --accent: #5353d9;
-  --accent-hover: #6261e4;
-  --highlight: #65f9df;
+  --bg: #061b19;
+  --bg-card: #102e29;
+  --bg-input: #1b4039;
+  --accent: #a6233c;
+  --accent-hover: #bf304a;
+  --highlight: #ffdc91;
   --danger: #e05252;
   --text: #f1f5ff;
-  --text-dim: #afbcd7;
+  --text-dim: #b8cec7;
   --radius: 14px;
 }
 
@@ -18,9 +18,21 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(circle, #ffefbf91 1px, transparent 2px) 25px 12px / 157px 131px,
+    radial-gradient(circle, #fff8 1.5px, transparent 2.5px) 15px 40px / 211px 179px,
+    radial-gradient(circle, #fff5 1px, transparent 1.5px) 0 0 / 89px 81px;
+}
 body {
-  background: radial-gradient(ellipse at 75% 0, #241f49, transparent 62vw),
-              radial-gradient(ellipse at 0 25%, #0e2d40, transparent 52vw), var(--bg);
+  isolation: isolate;
+  background: radial-gradient(ellipse at 75% 0, #244c40, transparent 62vw),
+              radial-gradient(ellipse at 0 25%, #183e32, transparent 52vw), var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   min-height: 100dvh;
@@ -43,7 +55,7 @@ h2 { font-size: 1.15rem; }
 
 .card {
   min-width: 0;
-  border: 1px solid #35415f;
+  border: 1px solid #436156;
   box-shadow: 0 12px 36px #03081638;
   background: var(--bg-card);
   border-radius: var(--radius);
@@ -54,7 +66,7 @@ h2 { font-size: 1.15rem; }
 }
 
 /* Ссылки читаемы и после посещения; действия используют общий стиль кнопок. */
-a, a:visited { color: #b9ccff; text-underline-offset: 3px; }
+a, a:visited { color: #ffe2aa; text-underline-offset: 3px; }
 a:hover { color: #edf2ff; }
 a:focus-visible { outline: 3px solid #a7bcff; outline-offset: 3px; border-radius: 4px; }
 .btn, a.btn:visited {
@@ -82,7 +94,7 @@ button {
 button:hover { background: var(--accent-hover); }
 button:disabled { opacity: 0.5; cursor: default; }
 button.secondary { background: var(--bg-input); }
-button.secondary:hover { background: #313852; }
+button.secondary:hover { background: #33554a; }
 button.danger { background: var(--danger); }
 
 input[type='text'] {
