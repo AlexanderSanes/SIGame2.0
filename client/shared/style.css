@@ -1,12 +1,14 @@
 :root {
-  --bg: #12141c;
-  --bg-card: #1c2030;
-  --bg-input: #262b3f;
-  --accent: #4f7cff;
-  --accent-hover: #6a8fff;
+  color-scheme: dark;
+  --bg: #080c19;
+  --bg-card: #121a2f;
+  --bg-input: #202c47;
+  --accent: #5353d9;
+  --accent-hover: #6261e4;
+  --highlight: #65f9df;
   --danger: #e05252;
-  --text: #e8eaf2;
-  --text-dim: #8b91a7;
+  --text: #f1f5ff;
+  --text-dim: #afbcd7;
   --radius: 14px;
 }
 
@@ -17,7 +19,8 @@
 html { -webkit-text-size-adjust: 100%; }
 
 body {
-  background: var(--bg);
+  background: radial-gradient(ellipse at 75% 0, #241f49, transparent 62vw),
+              radial-gradient(ellipse at 0 25%, #0e2d40, transparent 52vw), var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   min-height: 100dvh;
@@ -39,6 +42,9 @@ h1 { font-size: 1.6rem; text-align: center; }
 h2 { font-size: 1.15rem; }
 
 .card {
+  min-width: 0;
+  border: 1px solid #35415f;
+  box-shadow: 0 12px 36px #03081638;
   background: var(--bg-card);
   border-radius: var(--radius);
   padding: 20px;
@@ -90,7 +96,9 @@ input[type='text'] {
   width: 100%;
   outline: none;
 }
-input[type='text']:focus { border-color: var(--accent); }
+input[type='text']:focus { border-color: var(--highlight); }
+input::placeholder { color: #a4b3ce; }
+:focus-visible { outline: 3px solid var(--highlight); outline-offset: 3px; }
 
 .muted { color: var(--text-dim); font-size: 0.9rem; }
 .center { text-align: center; }
@@ -197,7 +205,6 @@ input[type='text']:focus { border-color: var(--accent); }
 .audio-settings button { width: 100%; min-height: 36px; font-size: .8rem; padding: 6px 10px; }
 
 /* Главная: выбор пакета */
-.pack-field { display: flex; flex-direction: column; gap: 10px; font-size: .9rem; color: var(--text-dim); min-width: 0; }
 .pack-select-wrap { position: relative; display: block; }
 #pack-select {
   appearance: none; -webkit-appearance: none; color-scheme: dark;
@@ -210,11 +217,3 @@ input[type='text']:focus { border-color: var(--accent); }
 #pack-select:focus-visible { outline: 3px solid #a7bcff; outline-offset: 3px; }
 #pack-select option { background: #262b3f; color: #f1f3ff; }
 .pack-chevron { position: absolute; right: 18px; top: 50%; transform: translateY(-60%); color: #bdccff; font-size: 24px; pointer-events: none; }
-.pack-library-btn, .pack-library-btn:visited {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  min-height: 52px; padding: 14px 18px; border-radius: 14px;
-  text-decoration: none; font-weight: 600; color: #dce5ff; background: #252e48; border: 1px solid #435680;
-}
-.pack-library-btn:hover { background: #324263; color: #fff; }
-.pack-library-btn:focus-visible { outline: 3px solid #a7bcff; outline-offset: 3px; }
-.pack-library-hint { font-size: .8rem; line-height: 1.5; color: #a6aec6; }

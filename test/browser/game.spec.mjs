@@ -35,6 +35,7 @@ test('табло показывает новое окно нажатия пос�
   const boris = await browser.newPage({ baseURL });
   try {
     await host.goto('/');
+    await host.getByLabel('Пакет вопросов').selectOption('test-pack');
     await button(host, 'Создать комнату').click();
     const joinLink = host.locator('#join-link');
     await expect(joinLink).toHaveAttribute('href', /\/player\/\?room=/);
@@ -219,4 +220,75 @@ test('партия с двумя игроками от входа до итог�
   } finally {
     await Promise.all([annaContext.close(), borisContext.close()]);
   }
+});
+
+test('Кругозор на трёх телефонах с отключённым показом вопроса и перезагрузкой', async ({ browser, page: host, baseURL }, testInfo) => {
+  const phones = ['iPhone 13', 'Pixel 7', 'Galaxy S9+'];
+  const players = [];
+  const board = await browser.newPage({ baseURL, viewport: { width: 1366, height: 768 } });
+  try {
+    await host.goto('/');
+    await host.getByLabel('Пакет вопросов').selectOption('krugozor');
+    await host.screenshot({ path: testInfo.outputPath('home.png') });
+    await button(host, 'Создать комнату').click();
+    await expect(host.locator('#join-link')).toHaveAttribute('href', /room=/);
+    const link = await host.locator('#join-link').getAttribute('href');
+    for (const [index, model] of phones.entries()) {
+      const player = await browser.newPage({ ...devices[model], baseURL });
+      players.push(player);
+      await player.goto(link);
+      await join(player, 'Игрок' + (index + 1));
+    }
+    await board.goto(await host.locator('#open-screen').getAttribute('href'));
+    await host.locator('#set-show-question').uncheck();
+    await button(host, 'Начать игру').click();
+    await expect(board.locator('.cell')).toHaveCount(16);
+    await board.screenshot({ path: testInfo.outputPath('board.png') });
+    await choose(host, 'Земля в иллюминаторе', 100);
+    await expect(board.locator('#q-text')).toContainText('Красному Пятну');
+    await Promise.all([host, board, ...players].map(page => page.reload()));
+    await expect(board.locator('#q-text')).toContainText('Красному Пятну');
+    await button(host, 'Разрешить ответы').click();
+    for (const player of players) {
+      await expect(button(player, 'ОТВЕТИТЬ')).toBeVisible();
+      await expect(player.locator('body')).not.toContainText('Красному Пятну');
+      await expect(player.locator('body')).not.toContainText('Юпитер');
+      expect(await player.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    await button(players[1], 'ОТВЕТИТЬ').tap();
+    await button(host, 'Верно').click();
+    await expect(score(board, 'Игрок2')).toHaveText('100');
+    await expect(board.locator('#q-answer')).toContainText('Юпитер');
+  } finally {
+    await Promise.all([...players, board].map(page => page.close()));
+  }
+});
+
+test('вход на узком экране и проверка пакета без сохранения', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await expect(button(page, 'Создать комнату')).toBeEnabled();
+  await page.screenshot({ path: testInfo.outputPath('mobile.png'), fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.getByLabel('Код комнаты').fill('123');
+  await button(page, 'Присоединиться').click();
+  await expect(page.getByRole('alert')).toContainText('5 символов');
+  await page.getByRole('link', { name: 'Пакеты вопросов' }).click();
+  const writes = [];
+  page.on('request', request => {
+    if (request.method() !== 'GET' && request.url().includes('/api/packs')) writes.push(request.method());
+  });
+  const quiz = page.locator('.pack-row').filter({ hasText: 'Кругозор' });
+  await expect(quiz).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await button(quiz, 'Редактировать').click();
+  await expect(page.locator('#pack-title')).toHaveValue('Кругозор');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await button(page, 'Проверить пакет').click();
+  await expect(page.locator('.toast')).toContainText('цены корректны');
+  await page.locator('#pack-title').fill('');
+  await button(page, 'Проверить пакет').click();
+  await page.getByRole('link', { name: /Нет названия пакета/ }).click();
+  await expect(page.locator('#pack-title')).toBeFocused();
+  expect(writes).toEqual([]);
 });

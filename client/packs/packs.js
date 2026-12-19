@@ -447,7 +447,7 @@ function clientValidate(p) {
 function showErrors(box, errors) {
   box.hidden = false;
   box.replaceChildren(
-    h('h3', {}, `Пакет не сохранён: ${errors.length} ошибок`),
+    h('h3', {}, `Ошибок в пакете: ${errors.length}`),
     h('ul', {}, ...errors.map((e) => h('li', {},
       h('a', { href: '#', onclick: (ev) => {
         ev.preventDefault();
@@ -463,17 +463,24 @@ function showErrors(box, errors) {
         }
       } }, `${e.label}: ${e.message}`)))),
   );
-  box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  box.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
-$('save-btn').addEventListener('click', async () => {
+function checkFields() {
   const errBox = $('validation-errors');
   errBox.hidden = true;
   const errors = clientValidate(pack);
-  if (errors.length) {
-    showErrors(errBox, errors);
-    return;
-  }
+  if (errors.length) showErrors(errBox, errors);
+  return errors.length === 0;
+}
+
+$('check-btn').addEventListener('click', () => {
+  if (checkFields()) toast('Обязательные поля заполнены, цены корректны');
+});
+
+$('save-btn').addEventListener('click', async () => {
+  if (!checkFields()) return;
+  const errBox = $('validation-errors');
   try {
     const previousDraftKey=draftKey();
     const payload = { title: pack.title.trim(), rounds: pack.rounds, final: pack.final || null };

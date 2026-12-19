@@ -5,30 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Своя игра — вход</title>
   <link rel="stylesheet" href="/shared/style.css">
+  <link rel="stylesheet" href="/landing.css">
 </head>
-<body>
+<body class="landing">
   <main>
-    <h1>Своя игра</h1>
-
-    <div class="card">
-      <h2>Я ведущий</h2>
-      <label class="pack-field">Пакет вопросов
-        <span class="pack-select-wrap"><select id="pack-select"></select><span class="pack-chevron" aria-hidden="true">⌄</span></span>
-      </label>
-      <button id="create-btn">Создать комнату</button>
-      <a class="btn secondary" href="/admin/">Управление комнатами</a>
-      <a class="pack-library-btn" href="/packs/">Пакеты вопросов <span aria-hidden="true">↗</span></a><p class="pack-library-hint">Создавайте свои вопросы или импортируйте готовую игру</p>
-    </div>
-
-    <div class="card">
+    <header>
+      <h1>Своя <span>игра</span></h1>
+      <div class="planet" aria-hidden="true"></div>
+    </header>
+    <section class="card join">
       <h2>Я игрок</h2>
-      <input type="text" id="code-input" placeholder="Код комнаты"
-             maxlength="6" autocomplete="off" autocapitalize="characters">
-      <button id="join-btn" class="secondary">Присоединиться</button>
-      <div class="error-text" id="error"></div>
-    </div>
+      <label for="code-input">Код комнаты</label>
+      <input type="text" id="code-input" placeholder="Код комнаты" maxlength="6"
+             autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="error">
+      <button id="join-btn">Присоединиться</button>
+      <div role="alert" id="error"></div>
+    </section>
+    <section class="card create">
+      <h2>Я ведущий</h2>
+      <label for="pack-select">Пакет вопросов</label>
+      <div class="pack-select-wrap">
+        <select id="pack-select"></select><span class="pack-chevron" aria-hidden="true">⌄</span>
+      </div>
+      <div id="pack-info" aria-live="polite"></div>
+      <button id="create-btn" disabled>Создать комнату</button>
+    </section>
+    <nav>
+      <a href="/packs/">Пакеты вопросов <span aria-hidden="true">↗</span></a>
+      <a href="/admin/">Управление комнатами <span aria-hidden="true">↗</span></a>
+    </nav>
   </main>
-
   <script src="/socket.io/socket.io.js"></script>
   <script type="module" src="/landing.js"></script>
 </body>
