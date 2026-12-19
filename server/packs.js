@@ -225,17 +225,19 @@ export function importPack(payload) {
   return { ok: true, pack: getPack(id) };
 }
 
-// Встроенные пакеты: тестовый — при пустой таблице, особые — если ещё не засеян
+// Тестовый пакет добавляем в пустую библиотеку, остальные — по постоянному ID.
 export function seedPacks() {
   if (stmtList.all().length === 0) {
     const now = Date.now();
     const normalized = packSchema.parse({ title: TEST_PACK.title, rounds: TEST_PACK.rounds });
     stmtInsert.run(TEST_PACK.id, normalized.title, JSON.stringify({ rounds: normalized.rounds, final: normalized.final }), now, now);
   }
-  if (!getRaw(TEST_PACK_SPECIAL.id)) {
+  const quiz = JSON.parse(fs.readFileSync(new URL('./krugozor.json', import.meta.url), 'utf8'));
+  for (const pack of [TEST_PACK_SPECIAL, { ...quiz, id: 'krugozor' }]) {
+    if (getRaw(pack.id) || titleTaken(pack.title)) continue;
     const now = Date.now();
-    const normalized = packSchema.parse({ title: TEST_PACK_SPECIAL.title, rounds: TEST_PACK_SPECIAL.rounds, final: TEST_PACK_SPECIAL.final });
-    stmtInsert.run(TEST_PACK_SPECIAL.id, normalized.title, JSON.stringify({ rounds: normalized.rounds, final: normalized.final }), now, now);
+    const { title, rounds, final } = packSchema.parse(pack);
+    stmtInsert.run(pack.id, title, JSON.stringify({ rounds, final }), now, now);
   }
 }
 

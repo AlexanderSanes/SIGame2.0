@@ -40,6 +40,13 @@ async function main() {
   const seeded = r.data.packs.find((p) => p.id === 'test-pack');
   check('тестовый пакет засеян из TEST_PACK', Boolean(seeded));
   check('у записи есть счётчики раундов/вопросов', seeded?.rounds === 2 && seeded?.questions === 12);
+  const quiz = JSON.parse(fs.readFileSync(path.join(root, 'server', 'krugozor.json'), 'utf8'));
+  const imported = await api('POST', '/api/packs/import', quiz);
+  const builtin = await api('GET', '/api/packs/krugozor/export');
+  check('Кругозор: импорт и встроенный пакет совпадают с финалом',
+    imported.data.ok && builtin.data.rounds.length === 2
+    && JSON.stringify(imported.data.pack.rounds) === JSON.stringify(builtin.data.rounds)
+    && builtin.data.final.answer === quiz.final.answer);
 
   // ---------- загрузка медиа без комнаты (медиатека редактора) ----------
   const png = fs.readFileSync(path.join(root, 'client', 'testpack-media', 'flag.png'));
