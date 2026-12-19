@@ -37,8 +37,8 @@ body.host-page main { max-width: 1200px; }
   border-radius: 10px;
 }
 .cell, button.cell {
-  border: 1px solid #4a7763;
-  background: linear-gradient(155deg, #215447, #14382f);
+  border: 1px solid #ffffff21;
+  background: var(--bg-input);
   font-variant-numeric: tabular-nums;
 }
 .board-theme { overflow-wrap: anywhere; }
@@ -56,7 +56,10 @@ body.host-page main { max-width: 1200px; }
   .cell { font-size: 1rem; }
   .host-page main, .player-page main { padding-top: 56px; }
 }
-button.cell:not(:disabled):hover { background: #336655; }
+button.cell:enabled:is(:hover, :focus-visible) {
+  background: #27584e;
+  box-shadow: inset 0 0 0 1px #98e3c2;
+}
 .cell.used { opacity: 0.25; text-decoration: line-through; }
 .cell.pickable { outline: 2px solid var(--accent); }
 
@@ -296,7 +299,19 @@ button.success:hover { background: #46c95c; }
 
 /* Табло (/room/:id/screen) — крупно, для проектора */
 .board-screen { --board-avatar-size: clamp(72px, min(18vw, 35dvh), 200px); }
-.board-screen main { padding-top: 52px; }
+.board-screen main { padding-top: 58px; }
+.board-screen > .audio-settings { top: 9px; bottom: auto; right: 64px; }
+.board-screen > .audio-settings[open] { width: min(280px, calc(100% - 72px)); }
+.board-screen .score-chip .avatar-placeholder {
+  background: #27524b;
+  color: #b6efda;
+  font-size: calc(var(--board-avatar-size) * .42) !important;
+}
+.board-screen:not([data-phase="lobby"]) .score-chip .avatar-placeholder {
+  max-width: min(108px, var(--board-avatar-size));
+  max-height: min(108px, var(--board-avatar-size));
+  font-size: min(46px, var(--board-avatar-size) * .42) !important;
+}
 
 .board-overview { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
 .board-overview:not(:has(> :not([hidden]))) { display: none; }

@@ -1,15 +1,15 @@
 :root {
   color-scheme: dark;
-  --bg: #061b19;
-  --bg-card: #102e29;
-  --bg-input: #1b4039;
+  --bg: #071b1c;
+  --bg-card: #102c2b;
+  --bg-input: #193b38;
   --accent: #a6233c;
   --accent-hover: #bf304a;
   --highlight: #ffdc91;
   --danger: #e05252;
   --text: #f1f5ff;
   --text-dim: #b8cec7;
-  --radius: 14px;
+  --radius: 12px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -18,21 +18,46 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
-body::before {
+/* Высота повторяющегося узора равна пути снежинок за один цикл. */
+html:not(.snow-off) body::before,
+html:not(.snow-off) body::after {
   content: "";
   position: fixed;
-  inset: 0;
+  inset: -320px -36px 0;
   pointer-events: none;
   z-index: -1;
-  background:
-    radial-gradient(circle, #ffefbf91 1px, transparent 2px) 25px 12px / 157px 131px,
-    radial-gradient(circle, #fff8 1.5px, transparent 2.5px) 15px 40px / 211px 179px,
-    radial-gradient(circle, #fff5 1px, transparent 1.5px) 0 0 / 89px 81px;
+  background-image:
+    radial-gradient(circle at 8% 17%, #fff9 1px, transparent 2px),
+    radial-gradient(circle at 53% 32%, #fffd 1.4px, transparent 2.4px),
+    radial-gradient(circle at 31% 71%, #fffb 1px, transparent 2px),
+    radial-gradient(circle at 83% 86%, #fff7 1.8px, transparent 3px),
+    radial-gradient(circle at 92% 43%, #fffa 1px, transparent 2px);
+  background-size: 292px 320px;
+  opacity: .68;
+  animation: snowfall 12s linear infinite;
+}
+html:not(.snow-off) body::after {
+  background-size: 181px 320px;
+  opacity: .32;
+  animation: snowfall 23s -7s linear infinite;
+}
+@keyframes snowfall {
+  0% { transform: translate3d(0,0,0); }
+  30% { transform: translate3d(22px,96px,0); }
+  70% { transform: translate3d(-14px,224px,0); }
+  100% { transform: translate3d(0,320px,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after { animation: none !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button:enabled:active, .btn:active { scale: .98; }
+  button, .btn { transition: background-color .16s, scale .14s, box-shadow .16s; }
 }
 body {
   isolation: isolate;
-  background: radial-gradient(ellipse at 75% 0, #244c40, transparent 62vw),
-              radial-gradient(ellipse at 0 25%, #183e32, transparent 52vw), var(--bg);
+  background: radial-gradient(ellipse at 75% 0, #19433c, transparent 62vw),
+              radial-gradient(ellipse at 0 25%, #10322f, transparent 52vw), var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   min-height: 100dvh;
@@ -215,17 +240,3 @@ input::placeholder { color: #a4b3ce; }
 }
 .audio-settings input[type='range'] { width: 100%; min-width: 0; margin: 0; accent-color: var(--accent); }
 .audio-settings button { width: 100%; min-height: 36px; font-size: .8rem; padding: 6px 10px; }
-
-/* Главная: выбор пакета */
-.pack-select-wrap { position: relative; display: block; }
-#pack-select {
-  appearance: none; -webkit-appearance: none; color-scheme: dark;
-  width: 100%; min-width: 0; min-height: 60px; padding: 16px 46px 16px 18px;
-  font: inherit; font-size: 1rem; font-weight: 500; color: var(--text);
-  background: #292f47; border: 1px solid #414a6a; border-radius: 16px;
-  cursor: pointer; text-overflow: ellipsis; transition: border-color .15s, background .15s;
-}
-#pack-select:hover { background: #303852; border-color: #7085bd; }
-#pack-select:focus-visible { outline: 3px solid #a7bcff; outline-offset: 3px; }
-#pack-select option { background: #262b3f; color: #f1f3ff; }
-.pack-chevron { position: absolute; right: 18px; top: 50%; transform: translateY(-60%); color: #bdccff; font-size: 24px; pointer-events: none; }

@@ -264,6 +264,22 @@ test('Кругозор на трёх телефонах с отключённы�
   }
 });
 
+test('снег можно отключить, а при уменьшении движения фон неподвижен', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const snow = button(page, 'Снег');
+  const animation = () => page.evaluate(() => getComputedStyle(document.body, '::before').animationName);
+  await expect.poll(animation).toBe('snowfall');
+  await snow.click();
+  await page.reload();
+  await expect(snow).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(animation).toBe('none');
+  await snow.click();
+  await expect.poll(animation).toBe('snowfall');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(animation).toBe('none');
+});
+
 test('вход на узком экране и проверка пакета без сохранения', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');

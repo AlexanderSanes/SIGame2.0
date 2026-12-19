@@ -6,30 +6,41 @@
   <title>Своя игра — вход</title>
   <link rel="stylesheet" href="/shared/style.css">
   <link rel="stylesheet" href="/landing.css">
+  <script type="module" src="/shared/snow.js"></script>
 </head>
 <body class="landing">
+  <button id="snow-toggle" aria-pressed="true"><span aria-hidden="true">❄︎</span> Снег</button>
   <main>
     <header>
-      <h1>Своя <span>игра</span></h1>
-      <div class="ornaments" aria-hidden="true"><i></i><i></i><i></i></div>
+      <svg class="mark" viewBox="-25 -25 50 50" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path id="branch" d="M0 0V-23M-7-16L0-10L7-16"/>
+        <use href="#branch" transform="rotate(60)"/>
+        <use href="#branch" transform="rotate(120)"/>
+        <use href="#branch" transform="rotate(180)"/>
+        <use href="#branch" transform="rotate(240)"/>
+        <use href="#branch" transform="rotate(300)"/>
+      </svg>
+      <h1>Своя игра</h1>
     </header>
-    <section class="card join">
-      <h2>Я игрок</h2>
-      <label for="code-input">Код комнаты</label>
-      <input type="text" id="code-input" placeholder="Код комнаты" maxlength="6"
-             autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="error">
-      <button id="join-btn">Присоединиться</button>
-      <div role="alert" id="error"></div>
-    </section>
-    <section class="card create">
-      <h2>Я ведущий</h2>
-      <label for="pack-select">Пакет вопросов</label>
-      <div class="pack-select-wrap">
-        <select id="pack-select"></select><span class="pack-chevron" aria-hidden="true">⌄</span>
-      </div>
-      <div id="pack-info" aria-live="polite"></div>
-      <button id="create-btn" disabled>Создать комнату</button>
-    </section>
+    <div class="entry">
+      <section class="card join">
+        <h2>Я игрок</h2>
+        <label for="code-input">Код комнаты</label>
+        <input type="text" id="code-input" placeholder="Код комнаты" maxlength="6"
+               autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="error">
+        <div role="alert" id="error"></div>
+        <button id="join-btn">Присоединиться</button>
+      </section>
+      <section class="card create">
+        <h2>Я ведущий</h2>
+        <label for="pack-select">Пакет вопросов</label>
+        <div class="pack-select-wrap">
+          <select id="pack-select"></select><span class="pack-chevron" aria-hidden="true">⌄</span>
+        </div>
+        <div id="pack-info" aria-live="polite"></div>
+        <button id="create-btn" disabled>Создать комнату</button>
+      </section>
+    </div>
     <nav>
       <a href="/packs/">Пакеты вопросов <span aria-hidden="true">↗</span></a>
       <a href="/admin/">Управление комнатами <span aria-hidden="true">↗</span></a>
