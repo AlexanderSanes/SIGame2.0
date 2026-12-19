@@ -300,7 +300,7 @@ test('Медиамикс: все фото, мелодии и YouTube на трё
   try {
     for (const screen of screens) {
       // Проверяем адреса встраивания независимо от доступа CI к YouTube.
-      await screen.route('https://www.youtube-nocookie.com/embed/**', route =>
+      await screen.route('https://www.youtube.com/embed/**', route =>
         route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
     }
     await host.goto('/');

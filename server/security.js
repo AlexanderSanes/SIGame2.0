@@ -35,7 +35,7 @@ export function socketLimits(socket) {
 export function httpSecurity(req, res, next) {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Referrer-Policy', 'same-origin');
-  res.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; media-src 'self' https: http:; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'");
+  res.set('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:; media-src 'self' https: http:; frame-src https://www.youtube.com/embed/; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'");
   if (req.path.startsWith('/api/') && !allow(`http:${req.ip}`, 600, 60000)) {
     return res.status(429).json({ ok: false, error: 'Слишком много запросов' });
   }
