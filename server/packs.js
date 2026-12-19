@@ -191,6 +191,10 @@ export function exportPack(id) {
 }
 
 export function importPack(payload) {
+  return insertImportedPack(payload, crypto.randomUUID());
+}
+
+function insertImportedPack(payload, id) {
   if (!payload || payload.format !== EXPORT_FORMAT) {
     return { ok: false, errors: [{ label: 'Пакет', message: 'Неизвестный формат файла' }] };
   }
@@ -218,7 +222,6 @@ export function importPack(payload) {
     const filePath = path.join(config.uploadsDir, name);
     if (!fs.existsSync(filePath)) fs.writeFileSync(filePath, buf);
   }
-  const id = crypto.randomUUID();
   const now = Date.now();
   const title = titleTaken(check.data.title) ? uniqueCopyTitle(payload.title) : check.data.title;
   stmtInsert.run(id, title, JSON.stringify({ rounds: check.data.rounds, final: check.data.final }), now, now);
@@ -232,12 +235,17 @@ export function seedPacks() {
     const normalized = packSchema.parse({ title: TEST_PACK.title, rounds: TEST_PACK.rounds });
     stmtInsert.run(TEST_PACK.id, normalized.title, JSON.stringify({ rounds: normalized.rounds, final: normalized.final }), now, now);
   }
-  const quiz = JSON.parse(fs.readFileSync(new URL('./krugozor.json', import.meta.url), 'utf8'));
-  for (const pack of [TEST_PACK_SPECIAL, { ...quiz, id: 'krugozor' }]) {
-    if (getRaw(pack.id) || titleTaken(pack.title)) continue;
+  if (!getRaw(TEST_PACK_SPECIAL.id) && !titleTaken(TEST_PACK_SPECIAL.title)) {
+    const { title, rounds, final } = packSchema.parse(TEST_PACK_SPECIAL);
     const now = Date.now();
-    const { title, rounds, final } = packSchema.parse(pack);
-    stmtInsert.run(pack.id, title, JSON.stringify({ rounds, final }), now, now);
+    stmtInsert.run(TEST_PACK_SPECIAL.id, title, JSON.stringify({ rounds, final }), now, now);
+  }
+  if (!getRaw('krugozor-media')) {
+    const quiz = JSON.parse(fs.readFileSync(new URL('./krugozor.json', import.meta.url), 'utf8'));
+    if (!titleTaken(quiz.title)) {
+      const result = insertImportedPack(quiz, 'krugozor-media');
+      if (!result.ok) throw new Error(result.errors[0].message);
+    }
   }
 }
 

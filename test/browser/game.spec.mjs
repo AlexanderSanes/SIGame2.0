@@ -228,7 +228,7 @@ test('Кругозор на трёх телефонах с отключённы�
   const board = await browser.newPage({ baseURL, viewport: { width: 1366, height: 768 } });
   try {
     await host.goto('/');
-    await host.getByLabel('Пакет вопросов').selectOption('krugozor');
+    await host.getByLabel('Пакет вопросов').selectOption('krugozor-media');
     await host.screenshot({ path: testInfo.outputPath('home.png') });
     await button(host, 'Создать комнату').click();
     await expect(host.locator('#join-link')).toHaveAttribute('href', /room=/);
@@ -244,7 +244,7 @@ test('Кругозор на трёх телефонах с отключённы�
     await button(host, 'Начать игру').click();
     await expect(board.locator('.cell')).toHaveCount(16);
     await board.screenshot({ path: testInfo.outputPath('board.png') });
-    await choose(host, 'Земля в иллюминаторе', 100);
+    await choose(host, 'Блиц', 100);
     await expect(board.locator('#q-text')).toContainText('Красному Пятну');
     await Promise.all([host, board, ...players].map(page => page.reload()));
     await expect(board.locator('#q-text')).toContainText('Красному Пятну');
@@ -282,7 +282,7 @@ test('вход на узком экране и проверка пакета б�
   await expect(quiz).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await button(quiz, 'Редактировать').click();
-  await expect(page.locator('#pack-title')).toHaveValue('Кругозор');
+  await expect(page.locator('#pack-title')).toHaveValue('Кругозор · Медиамикс');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await button(page, 'Проверить пакет').click();
   await expect(page.locator('.toast')).toContainText('цены корректны');
@@ -291,4 +291,63 @@ test('вход на узком экране и проверка пакета б�
   await page.getByRole('link', { name: /Нет названия пакета/ }).click();
   await expect(page.locator('#pack-title')).toBeFocused();
   expect(writes).toEqual([]);
+});
+
+test('Медиамикс: все фото, мелодии и YouTube на трёх экранах', async ({ browser, page: host, baseURL }, testInfo) => {
+  const player = await browser.newPage({ ...devices['Pixel 7'], baseURL });
+  const board = await browser.newPage({ baseURL });
+  const screens = [host, board, player];
+  try {
+    for (const screen of screens) {
+      // Проверяем адреса встраивания независимо от доступа CI к YouTube.
+      await screen.route('https://www.youtube-nocookie.com/embed/**', route =>
+        route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }));
+    }
+    await host.goto('/');
+    await host.getByLabel('Пакет вопросов').selectOption('krugozor-media');
+    await button(host, 'Создать комнату').click();
+    await expect(host.locator('#join-link')).toHaveAttribute('href', /room=/);
+    await player.goto(await host.locator('#join-link').getAttribute('href'));
+    await join(player, 'Марта');
+    await board.goto(await host.locator('#open-screen').getAttribute('href'));
+    await host.locator('#set-picker').selectOption('host');
+    await host.locator('#set-show-question').check();
+    await button(host, 'Начать игру').click();
+    for (const theme of ['Где мы?', 'Угадай мелодию']) {
+      const photo = theme === 'Где мы?';
+      for (const price of [100, 200, 300, 400]) {
+        await choose(host, theme, price);
+        for (const screen of screens) {
+          const media = screen.locator(photo ? '#q-media img' : '#q-media audio');
+          await expect.poll(() => media.evaluate(el => el.naturalWidth || el.duration || 0)).toBeGreaterThan(3);
+        }
+        if (photo) await expect(board.locator('#q-media img')).toBeInViewport({ ratio: 1 });
+        if (photo && price === 100) await board.screenshot({ path: testInfo.outputPath('photo.png') });
+        if (!photo) {
+          const audio = host.locator('#q-media audio');
+          await audio.evaluate(el => el.play());
+          await expect.poll(() => audio.evaluate(el => el.currentTime)).toBeGreaterThan(0);
+          await audio.evaluate(el => el.pause());
+          await expect(board.locator('.audio-progress')).toContainText('Пауза');
+          await expect(player.locator('.audio-progress progress')).toBeVisible();
+        }
+        await button(host, 'Пропустить вопрос').click();
+      }
+    }
+    await host.locator('.danger-zone summary').click();
+    host.once('dialog', dialog => dialog.accept());
+    await button(host, 'Завершить раунд').click();
+    const clips = ['jNQXAC9IVRw', 'j_OyHUqIIOU', 'el4CQj-TCbA', 'bKk_7NIKY3Y'];
+    for (const [index, id] of clips.entries()) {
+      await choose(host, 'Видеовопросы', (index + 1) * 200);
+      for (const screen of screens) {
+        await expect(screen.locator('#q-media iframe')).toBeVisible();
+        await expect(screen.locator('#q-media iframe')).toHaveAttribute('src', new RegExp('/embed/' + id));
+      }
+      await expect(board.locator('#q-media iframe')).toBeInViewport({ ratio: 1 });
+      await button(host, 'Пропустить вопрос').click();
+    }
+  } finally {
+    await Promise.all([player.close(), board.close()]);
+  }
 });

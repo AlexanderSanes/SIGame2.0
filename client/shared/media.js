@@ -29,6 +29,7 @@ export function renderMedia(container, mediaList, { interactive = false, onContr
         el.addEventListener('pause', () => onControl?.('pause', el.currentTime));
         el.addEventListener('seeked', () => onControl?.(el.paused ? 'pause' : 'play', el.currentTime));
       } else {
+        if (item.type === 'audio') showAudioProgress(container, el);
         el.loop = item.type === 'video'; // видео на табло крутим по кругу
         tryAutoplay(el, container);
       }
@@ -49,6 +50,31 @@ export function renderMedia(container, mediaList, { interactive = false, onContr
     }
   }
   return players;
+}
+
+function showAudioProgress(container, audio) {
+  const label = h('span');
+  const progress = h('progress', { 'aria-label': 'Воспроизведение мелодии' });
+  container.append(h('div', { class: 'audio-progress' }, label, progress));
+  function update() {
+    if (audio.error) {
+      label.textContent = 'Не удалось загрузить аудио';
+      progress.hidden = true;
+      return;
+    }
+    if (!Number.isFinite(audio.duration)) {
+      label.textContent = 'Загрузка аудио…';
+      return;
+    }
+    progress.max = audio.duration;
+    progress.value = audio.currentTime;
+    const state = audio.ended ? 'Фрагмент завершён' : audio.paused ? 'Пауза' : '♫ Музыка';
+    label.textContent = `${state} · ${Math.floor(audio.currentTime)} из ${Math.floor(audio.duration)} с`;
+  }
+  for (const event of ['loadedmetadata', 'timeupdate', 'playing', 'pause', 'ended', 'error']) {
+    audio.addEventListener(event, update);
+  }
+  update();
 }
 
 // Автоплей со звуком часто заблокирован — показываем кнопку-разблокировку

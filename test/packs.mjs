@@ -42,7 +42,10 @@ async function main() {
   check('у записи есть счётчики раундов/вопросов', seeded?.rounds === 2 && seeded?.questions === 12);
   const quiz = JSON.parse(fs.readFileSync(path.join(root, 'server', 'krugozor.json'), 'utf8'));
   const imported = await api('POST', '/api/packs/import', quiz);
-  const builtin = await api('GET', '/api/packs/krugozor/export');
+  const builtin = await api('GET', '/api/packs/krugozor-media/export');
+  check('Кругозор: экспорт содержит все фотографии и мелодии',
+    Object.keys(builtin.data.files).length === 8
+    && Object.entries(quiz.files).every(([url, data]) => builtin.data.files[url] === data));
   check('Кругозор: импорт и встроенный пакет совпадают с финалом',
     imported.data.ok && builtin.data.rounds.length === 2
     && JSON.stringify(imported.data.pack.rounds) === JSON.stringify(builtin.data.rounds)

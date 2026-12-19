@@ -37,8 +37,8 @@ body.host-page main { max-width: 1200px; }
   border-radius: 10px;
 }
 .cell, button.cell {
-  border: 1px solid #40537a;
-  background: linear-gradient(155deg, #25375c, #172440);
+  border: 1px solid #4a7763;
+  background: linear-gradient(155deg, #215447, #14382f);
   font-variant-numeric: tabular-nums;
 }
 .board-theme { overflow-wrap: anywhere; }
@@ -47,7 +47,8 @@ body.host-page main { max-width: 1200px; }
   --board-avatar-size: clamp(52px, 7vw, 90px);
 }
 .board-buzz-timer, .countdown { color: #ffd88c; }
-#board-round { color: #c6baff; }
+#board-round::before { content: "❄  "; }
+#board-round { color: #ffe3ad; }
 @media (max-width: 640px) {
   .board-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .board-table { gap: 16px; }
@@ -55,7 +56,7 @@ body.host-page main { max-width: 1200px; }
   .cell { font-size: 1rem; }
   .host-page main, .player-page main { padding-top: 56px; }
 }
-button.cell:not(:disabled):hover { background: #313852; }
+button.cell:not(:disabled):hover { background: #336655; }
 .cell.used { opacity: 0.25; text-decoration: line-through; }
 .cell.pickable { outline: 2px solid var(--accent); }
 
@@ -329,6 +330,15 @@ button.success:hover { background: #46c95c; }
 .q-media .media-img { max-width: 100%; max-height: 55dvh; border-radius: var(--radius); object-fit: contain; }
 .q-media .media-video { max-width: 100%; max-height: 55dvh; border-radius: var(--radius); background: #000; }
 .q-media .media-audio { width: 100%; max-width: 480px; }
+.audio-progress {
+  display: grid;
+  width: min(100%, 480px);
+  gap: 8px;
+  text-align: center;
+  color: var(--highlight);
+  font-variant-numeric: tabular-nums;
+}
+.audio-progress progress { width: 100%; accent-color: var(--highlight); }
 .q-media .media-youtube { width: 100%; max-width: 720px; aspect-ratio: 16 / 9; border: none; border-radius: var(--radius); }
 .q-media .media-unlock { width: auto; padding: 12px 24px; }
 
@@ -375,7 +385,7 @@ button.success:hover { background: #46c95c; }
 
 @media(min-width:900px){.host-side{align-self:start;position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto}}
 .danger-zone{border-top:1px solid #3c4055;padding-top:12px}.danger-zone summary{cursor:pointer;padding:10px 0;color:var(--text-dim)}
-#buzz-open-btn,#close-question-btn{background:#3567ed;box-shadow:0 4px 18px #3567ed30}
+#buzz-open-btn,#close-question-btn{background:#ad2441;box-shadow:0 4px 18px #ad244130}
 .board-screen .question-text{font-size:clamp(1.7rem,4vw,3.8rem);max-width:36ch;margin:auto;text-wrap:balance}
 .question-text{overflow-wrap:anywhere}.score-chip.winner{background:#443918;box-shadow:0 0 18px #ffcc4430}
 button:focus-visible,summary:focus-visible{outline:3px solid #b4c5ff;outline-offset:3px}
@@ -390,3 +400,24 @@ body[data-phase="buzz"] #status-card{border:2px solid #608aff}body[data-phase="a
 .board-screen .room-access { align-self: flex-start; }
 .board-screen .room-qr { width: clamp(120px, 12vw, 180px); }
 .board-screen[data-phase="lobby"] .room-qr { width: clamp(150px, 22vw, 280px); }
+
+/* На проекторе отводим правую часть экрана под фото или ролик. */
+@media (min-width: 860px) and (orientation: landscape) {
+  .board-screen:has(#question-card:not([hidden]) #q-media :is(img, video, iframe)) {
+    .board-overview { padding-inline: 68px; }
+    .room-access { display: none; }
+    .score-strip { --board-avatar-size: 44px; }
+    .score-chip { flex-direction: row; width: auto; padding: 5px 14px 5px 5px; }
+    #question-card {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      align-items: center;
+      min-height: 65dvh;
+      align-content: center;
+    }
+    #question-card > * { grid-column: 1; }
+    #question-card #q-media { grid-column: 2; grid-row: 1 / span 6; }
+    .question-text { font-size: clamp(1.6rem, 3vw, 3.2rem); }
+    .q-media :is(.media-img, .media-video, .media-youtube) { max-height: 60dvh; }
+  }
+}
