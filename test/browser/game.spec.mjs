@@ -280,6 +280,19 @@ test('снег можно отключить, а при уменьшении д�
   await expect.poll(animation).toBe('none');
 });
 
+test('на коротком экране настройки звука расположены ниже ссылок', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  const sound = page.locator('.audio-settings');
+  await expect(sound).toBeVisible();
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 664 });
+    const nav = await page.locator('nav').boundingBox();
+    expect((await sound.boundingBox()).y).toBeGreaterThanOrEqual(nav.y + nav.height);
+    await sound.locator('summary').click();
+  }
+});
+
 test('вход на узком экране и проверка пакета без сохранения', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/');

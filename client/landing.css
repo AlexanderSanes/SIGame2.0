@@ -84,7 +84,10 @@ nav span { display: inline-block; color: var(--mint); }
   .card { transition: background-color .24s; }
 }
 @media (max-width: 680px) {
-  .landing main { padding: 58px 14px 90px; gap: 18px; }
+  .landing main { padding: 58px 14px 18px; gap: 18px; }
+  .landing .audio-settings, .landing .connection-status { position: static; }
+  .landing .audio-settings summary { padding: 6px 10px; }
+  .landing .connection-status { order: 1; margin: 6px 0 max(12px, env(safe-area-inset-bottom)); }
   header { display: flex; align-items: center; justify-content: center; gap: 12px; }
   .mark { width: 30px; }
   .entry { grid-template-columns: minmax(0, 1fr); }
